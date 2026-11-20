@@ -1,12 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-globo-blue: #0D3B8E;
-  --color-globo-blue-dark: #09265E;
-  --color-globo-yellow: #FFC700;
-  --color-globo-yellow-hover: #E5B300;
-  --color-globo-red: #D92323;
-  --color-globo-red-dark: #B91C1C;
+  --color-kit-primary: #3B82F6;
+  --color-kit-primary-soft: #DBEAFE;
+  --color-kit-accent: #6366F1;
+  --color-kit-mint: #10B981;
+  --color-kit-amber: #F59E0B;
 }
 
 @layer base {
@@ -18,12 +17,12 @@
   body {
     font-family: var(--font-sans);
     background-color: #F8FAFC;
-    color: #0F172A;
+    color: #1E293B;
   }
 
   ::selection {
-    background-color: #FFC700;
-    color: #0D3B8E;
+    background-color: #BAE6FD;
+    color: #0F172A;
   }
 }
 
@@ -37,16 +36,17 @@
   animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Shimmer pulse with subtle Globo blue and yellow undertones */
-@keyframes globoShimmer {
+/* Shimmer pulse with soft pastel sky/indigo undertones */
+@keyframes kitShimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
+.kit-skeleton,
 .globo-skeleton {
-  background: linear-gradient(90deg, #EDF2F9 25%, #E2ECF9 50%, #EDF2F9 75%);
+  background: linear-gradient(90deg, #F1F5F9 25%, #E0F2FE 50%, #F1F5F9 75%);
   background-size: 200% 100%;
-  animation: globoShimmer 1.8s infinite ease-in-out;
+  animation: kitShimmer 1.8s infinite ease-in-out;
 }
 
 /* Print layout for receipt and Admin Management Reports */

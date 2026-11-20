@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import { Pedido } from '../types';
+import { getStoreSettings } from './storage';
 
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -9,6 +10,7 @@ export function formatCurrency(value: number): string {
 }
 
 export function generateOrderPdf(pedido: Pedido): jsPDF {
+  const storeSettings = getStoreSettings();
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -18,40 +20,40 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
   const pageWidth = doc.internal.pageSize.getWidth();
   let currentY = 14;
 
-  // Header Bar (Globo Navy Blue)
-  doc.setFillColor(13, 59, 142); // #0D3B8E
+  // Header Bar (Soft Cobalt Slate)
+  doc.setFillColor(59, 130, 246); // #3B82F6
   doc.rect(0, 0, pageWidth, 28, 'F');
 
-  // Red accent top line
-  doc.setFillColor(217, 35, 35); // #D92323
+  // Soft indigo accent top line
+  doc.setFillColor(99, 102, 241); // #6366F1
   doc.rect(0, 0, pageWidth, 3, 'F');
 
-  // Yellow badge disk entregas
-  doc.setFillColor(255, 199, 0); // #FFC700
-  doc.rect(pageWidth - 62, 5, 50, 6, 'F');
+  // Soft badge WhatsApp
+  doc.setFillColor(224, 242, 254); // sky-100
+  doc.rect(pageWidth - 66, 6, 54, 7, 'F');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
-  doc.setTextColor(217, 35, 35);
-  doc.text('DISK ENTREGAS: (68) 3302-0245', pageWidth - 37, 9.2, { align: 'center' });
+  doc.setTextColor(30, 64, 175);
+  doc.text(`WHATSAPP: ${storeSettings.whatsappFormatted}`, pageWidth - 39, 10.6, { align: 'center' });
 
   // Brand title
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
-  doc.text('PAPELARIA GLOBO', 14, 15);
+  doc.text('KITESCOLAR', 14, 15);
 
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
-  doc.text('kitGlobo · Listas Escolares 2027 · Rio Branco - Acre', 14, 21);
+  doc.text(`Listas Escolares 2027 · ${storeSettings.cityState}`, 14, 21);
 
   currentY = 36;
 
   // Order Number & Status Box
-  doc.setFillColor(245, 247, 250);
-  doc.setDrawColor(210, 220, 235);
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(203, 213, 225);
   doc.roundedRect(14, currentY, pageWidth - 28, 22, 2, 2, 'FD');
 
-  doc.setTextColor(13, 59, 142);
+  doc.setTextColor(30, 64, 175);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
   doc.text(`PEDIDO #${pedido.numero_pedido}`, 20, currentY + 9);
@@ -80,7 +82,7 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
       ? 'PAGO'
       : 'PENDENTE';
 
-  doc.setFillColor(217, 35, 35);
+  doc.setFillColor(16, 185, 129); // soft mint emerald
   doc.roundedRect(pageWidth - 65, currentY + 5, 45, 11, 2, 2, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
@@ -92,7 +94,7 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
   // Customer & Pickup Details (Two Columns)
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(13, 59, 142);
+  doc.setTextColor(30, 64, 175);
   doc.text('Dados do Aluno e Responsável', 14, currentY);
   doc.text('Agendamento de Retirada Física', pageWidth / 2 + 5, currentY);
 
@@ -141,7 +143,8 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
   doc.setFont('helvetica', 'bold');
   doc.text('Local:', colRightX, currentY + 10);
   doc.setFont('helvetica', 'normal');
-  doc.text('Papelaria Globo - Balcão kitGlobo', colRightX + 30, currentY + 10);
+  const shortLoc = storeSettings.address.length > 36 ? storeSettings.address.slice(0, 36) + '...' : storeSettings.address;
+  doc.text(shortLoc, colRightX + 30, currentY + 10);
 
   doc.setFont('helvetica', 'bold');
   doc.text('Vendedor:', colRightX, currentY + 15);
@@ -153,15 +156,15 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
   // Kit Items Section
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(13, 59, 142);
-  doc.text('Itens do kitGlobo Fechado (Recomendação Oficial)', 14, currentY);
+  doc.setTextColor(30, 64, 175);
+  doc.text('Itens do KitEscolar Fechado (Lista Oficial)', 14, currentY);
   currentY += 5;
 
-  doc.setFillColor(240, 244, 250);
+  doc.setFillColor(239, 246, 255);
   doc.rect(14, currentY, pageWidth - 28, 6, 'F');
   doc.setFontSize(8);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(13, 59, 142);
+  doc.setTextColor(30, 64, 175);
   doc.text('ITEM / ESPECIFICAÇÃO', 18, currentY + 4.2);
   doc.text('MARCA SUGERIDA', 115, currentY + 4.2);
   doc.text('QTD', pageWidth - 20, currentY + 4.2, { align: 'right' });
@@ -173,7 +176,7 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
   const kitItens = pedido.itens[0]?.obrigatorios || [];
   kitItens.slice(0, 10).forEach((item, idx) => {
     if (idx % 2 === 1) {
-      doc.setFillColor(249, 250, 252);
+      doc.setFillColor(248, 250, 252);
       doc.rect(14, currentY - 1, pageWidth - 28, 5, 'F');
     }
     doc.text(`• ${item.nome}`, 18, currentY + 2.8);
@@ -185,7 +188,7 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
   if (kitItens.length > 10) {
     doc.setFont('helvetica', 'italic');
     doc.setTextColor(110, 120, 135);
-    doc.text(`... e mais ${kitItens.length - 10} itens inclusos na embalagem selada do kitGlobo.`, 18, currentY + 2);
+    doc.text(`... e mais ${kitItens.length - 10} itens inclusos na embalagem selada do KitEscolar.`, 18, currentY + 2);
     currentY += 6;
   }
 
@@ -194,7 +197,7 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
     currentY += 2;
     doc.setFontSize(10);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(13, 59, 142);
+    doc.setTextColor(30, 64, 175);
     doc.text('Itens Extras Adicionados:', 14, currentY);
     currentY += 4;
 
@@ -210,8 +213,8 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
 
   // Payment & Totals Box
   currentY += 4;
-  doc.setFillColor(245, 248, 252);
-  doc.setDrawColor(210, 225, 245);
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(203, 213, 225);
   doc.roundedRect(14, currentY, pageWidth - 28, 30, 2, 2, 'FD');
 
   doc.setFontSize(9);
@@ -241,7 +244,7 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
 
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(217, 35, 35);
+  doc.setTextColor(30, 64, 175);
   doc.text('TOTAL:', pageWidth - 80, currentY + 18);
   doc.text(formatCurrency(pedido.total), pageWidth - 22, currentY + 18, { align: 'right' });
 
@@ -253,17 +256,17 @@ export function generateOrderPdf(pedido: Pedido): jsPDF {
 
   doc.setFontSize(8);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(13, 59, 142);
-  doc.text('PAPELARIA GLOBO LTDA · SEMPRE NA FRENTE', 14, currentY);
+  doc.setTextColor(30, 64, 175);
+  doc.text(`${storeSettings.storeName.toUpperCase()} · MATERIAIS ESCOLARES 2027`, 14, currentY);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100, 100, 100);
-  doc.text('Av. Brasil, 452 - Centro, Rio Branco - AC · Telefones: (68) 3302-0245 / 3026-1082 · WhatsApp: (68) 99282-7744', 14, currentY + 4);
-  doc.text('Apresente este documento impresso ou digital na retirada do seu kitGlobo no balcão de atendimento.', 14, currentY + 8);
+  doc.text(`Local de Retirada: ${storeSettings.address} · WhatsApp: ${storeSettings.whatsappFormatted}`, 14, currentY + 4);
+  doc.text('Apresente este documento impresso ou digital na retirada do seu KitEscolar.', 14, currentY + 8);
 
   return doc;
 }
 
 export function downloadOrderPdf(pedido: Pedido): void {
   const doc = generateOrderPdf(pedido);
-  doc.save(`kitGlobo_Pedido_${pedido.numero_pedido}.pdf`);
+  doc.save(`KitEscolar_Pedido_${pedido.numero_pedido}.pdf`);
 }

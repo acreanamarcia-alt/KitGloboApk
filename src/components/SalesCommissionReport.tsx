@@ -272,15 +272,15 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1 bg-[#FFC700] text-[#0D3B8E] text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-                <Percent className="w-3 h-3 text-[#D92323]" />
+              <span className="inline-flex items-center gap-1 bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-amber-200 dark:border-amber-800">
+                <Percent className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                 Taxa Oficial: 2% (0.02)
               </span>
               <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                Papelaria Globo · Rio Branco - AC · Ano Letivo 2027
+                KitEscolar · Rio Branco - AC · Ano Letivo 2027
               </span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-black text-[#0D3B8E] dark:text-blue-400 tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-black text-sky-800 dark:text-sky-300 tracking-tight">
               Relatório de Comissões de Vendas (Sales Commission Report)
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
@@ -293,14 +293,14 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
             <button
               onClick={() => setIsDarkMode((prev) => !prev)}
               title={isDarkMode ? 'Ativar modo claro' : 'Ativar modo escuro (Dark Mode)'}
-              className="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors cursor-pointer"
             >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             <button
               onClick={handleExportCSV}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-xl border border-emerald-300 dark:border-emerald-800 text-xs font-bold transition-colors cursor-pointer shadow-2xs"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-xl border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition-colors cursor-pointer shadow-2xs"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Exportar CSV</span>
@@ -308,7 +308,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
 
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold transition-colors cursor-pointer shadow-2xs"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold transition-colors cursor-pointer shadow-2xs"
             >
               <Printer className="w-4 h-4" />
               <span>Imprimir</span>
@@ -319,16 +319,16 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
         {/* KPI Cards Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* Card 1: Total Sales Volume */}
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border-2 border-[#0D3B8E]/20 dark:border-slate-700 shadow-xs relative overflow-hidden">
+          <div className="p-4 rounded-2xl bg-sky-50/40 dark:bg-slate-800/80 border border-sky-200 dark:border-slate-700 shadow-2xs relative overflow-hidden">
             <div className="flex items-start justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Volume Total de Vendas
               </span>
-              <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-[#0D3B8E] dark:text-blue-300 flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold">
                 <ShoppingBag className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-[#0D3B8E] dark:text-blue-400 font-mono mt-1.5 tabular-nums">
+            <div className="text-2xl font-black text-sky-700 dark:text-sky-300 font-mono mt-1.5 tabular-nums">
               {formatCurrency(totalVolumeGeral)}
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
@@ -337,17 +337,17 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
           </div>
 
           {/* Card 2: Total Commission at 2% */}
-          <div className="p-4 rounded-2xl bg-amber-50/50 dark:bg-slate-800/80 border-2 border-[#FFC700] dark:border-amber-500/80 shadow-xs relative overflow-hidden">
+          <div className="p-4 rounded-2xl bg-amber-50/50 dark:bg-slate-800/80 border border-amber-200 dark:border-amber-700/60 shadow-2xs relative overflow-hidden">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-[#D92323]" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 Comissões a Pagar (2%)
               </span>
-              <div className="w-8 h-8 rounded-xl bg-[#FFC700] text-[#0D3B8E] flex items-center justify-center font-black shadow-xs">
-                <DollarSign className="w-4 h-4 stroke-[3]" />
+              <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 flex items-center justify-center font-bold">
+                <DollarSign className="w-4 h-4 stroke-[2.5]" />
               </div>
             </div>
-            <div className="text-2xl font-black text-[#D92323] dark:text-amber-300 font-mono mt-1.5 tabular-nums">
+            <div className="text-2xl font-black text-amber-700 dark:text-amber-300 font-mono mt-1.5 tabular-nums">
               {formatCurrency(totalComissoesGeral)}
             </div>
             <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
@@ -356,13 +356,13 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
           </div>
 
           {/* Card 3: Top Seller */}
-          <div className="p-4 rounded-2xl bg-emerald-50/40 dark:bg-slate-800/80 border-2 border-emerald-400/40 dark:border-emerald-700/60 shadow-xs relative overflow-hidden">
+          <div className="p-4 rounded-2xl bg-emerald-50/40 dark:bg-slate-800/80 border border-emerald-200 dark:border-emerald-700/60 shadow-2xs relative overflow-hidden">
             <div className="flex items-start justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 flex items-center gap-1">
                 <Award className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 Vendedor Destaque
               </span>
-              <span className="text-[10px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-black px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700">
+              <span className="text-[10px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-700">
                 1º Lugar
               </span>
             </div>
@@ -384,12 +384,12 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
           </div>
 
           {/* Card 4: Sellers Active & Participation */}
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border-2 border-slate-200 dark:border-slate-700 shadow-xs relative overflow-hidden">
+          <div className="p-4 rounded-2xl bg-indigo-50/40 dark:bg-slate-800/80 border border-indigo-200 dark:border-slate-700 shadow-2xs relative overflow-hidden">
             <div className="flex items-start justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Participação Comercial
               </span>
-              <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold">
                 <Users className="w-4 h-4" />
               </div>
             </div>
@@ -415,7 +415,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
               placeholder="Buscar vendedor por nome, e-mail, telefone ou unidade..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:border-[#0D3B8E] dark:text-white font-medium"
+              className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-sky-400 dark:text-white font-medium"
             />
             {searchTerm && (
               <button
@@ -433,8 +433,8 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
               onClick={() => setFilterWithSalesOnly((prev) => !prev)}
               className={`px-3 py-1.5 rounded-xl font-bold border transition-colors cursor-pointer ${
                 filterWithSalesOnly
-                  ? 'bg-[#0D3B8E] text-[#FFC700] border-[#0D3B8E]'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100'
+                  ? 'bg-sky-600 text-white border-sky-600'
+                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-sky-50'
               }`}
             >
               Com Vendas ({sellersWithSalesCount})
@@ -444,8 +444,8 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
               onClick={() => setFilterOnlyActive((prev) => !prev)}
               className={`px-3 py-1.5 rounded-xl font-bold border transition-colors cursor-pointer ${
                 filterOnlyActive
-                  ? 'bg-[#0D3B8E] text-[#FFC700] border-[#0D3B8E]'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100'
+                  ? 'bg-sky-600 text-white border-sky-600'
+                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-sky-50'
               }`}
             >
               Somente Ativos
@@ -466,7 +466,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                   <th className="p-3.5 whitespace-nowrap">
                     <button
                       onClick={() => handleSortToggle('nome')}
-                      className="flex items-center gap-1 hover:text-[#0D3B8E] dark:hover:text-blue-300 cursor-pointer"
+                      className="flex items-center gap-1 hover:text-sky-700 dark:hover:text-sky-300 cursor-pointer"
                     >
                       <span>Vendedor</span>
                       <ArrowUpDown className="w-3 h-3" />
@@ -477,7 +477,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                   <th className="p-3.5 whitespace-nowrap text-center">
                     <button
                       onClick={() => handleSortToggle('pedidos')}
-                      className="inline-flex items-center gap-1 hover:text-[#0D3B8E] dark:hover:text-blue-300 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-sky-700 dark:hover:text-sky-300 cursor-pointer"
                     >
                       <span>Qtd. Vendas</span>
                       <ArrowUpDown className="w-3 h-3" />
@@ -486,7 +486,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                   <th className="p-3.5 whitespace-nowrap text-right">
                     <button
                       onClick={() => handleSortToggle('volume')}
-                      className="inline-flex items-center gap-1 hover:text-[#0D3B8E] dark:hover:text-blue-300 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-sky-700 dark:hover:text-sky-300 cursor-pointer"
                     >
                       <span>Volume de Vendas (R$)</span>
                       <ArrowUpDown className="w-3 h-3" />
@@ -496,7 +496,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                   <th className="p-3.5 whitespace-nowrap text-right">
                     <button
                       onClick={() => handleSortToggle('comissao')}
-                      className="inline-flex items-center gap-1 hover:text-[#0D3B8E] dark:hover:text-blue-300 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-sky-700 dark:hover:text-sky-300 cursor-pointer"
                     >
                       <span>Comissão a Pagar (2%)</span>
                       <ArrowUpDown className="w-3 h-3" />
@@ -523,7 +523,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                           {/* Seller Info */}
                           <td className="p-3.5">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-9 h-9 rounded-xl bg-[#0D3B8E] text-[#FFC700] font-black text-xs flex items-center justify-center shrink-0 border border-[#FFC700]/70 shadow-2xs">
+                              <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 font-extrabold text-xs flex items-center justify-center shrink-0 border border-sky-200 dark:border-sky-800">
                                 {sellerSummary.vendedor.codigo.replace('VEND-', '')}
                               </div>
                               <div>
@@ -532,7 +532,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                                     {sellerSummary.vendedor.nome}
                                   </strong>
                                   {isLeader && (
-                                    <span className="bg-[#FFC700] text-[#0D3B8E] text-[9px] font-black px-1.5 py-0.2 rounded-full uppercase">
+                                    <span className="bg-amber-100 text-amber-800 text-[9px] font-bold px-1.5 py-0.2 rounded-full uppercase border border-amber-200">
                                       ★ Top 1
                                     </span>
                                   )}
@@ -554,7 +554,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                             <div className="space-y-0.5">
                               <a
                                 href={`mailto:${sellerSummary.vendedor.email}`}
-                                className="text-slate-700 dark:text-slate-300 hover:text-[#0D3B8E] dark:hover:text-blue-300 flex items-center gap-1 text-[11px]"
+                                className="text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 flex items-center gap-1 text-[11px]"
                               >
                                 <Mail className="w-3 h-3 text-slate-400 shrink-0" />
                                 <span className="truncate max-w-[160px]">{sellerSummary.vendedor.email}</span>
@@ -581,7 +581,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                             <span
                               className={`px-2.5 py-1 rounded-full font-mono font-bold text-[11px] ${
                                 sellerSummary.quantidadePedidos > 0
-                                  ? 'bg-blue-50 dark:bg-blue-900/40 text-[#0D3B8E] dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                                  ? 'bg-sky-50 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800'
                                   : 'bg-slate-100 dark:bg-slate-700 text-slate-400'
                               }`}
                             >
@@ -601,13 +601,13 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
 
                           {/* Commission Rate (2%) */}
                           <td className="p-3.5 text-center">
-                            <span className="bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 font-mono font-black text-[11px] px-2 py-0.5 rounded border border-amber-300/60 dark:border-amber-700">
+                            <span className="bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-mono font-bold text-[11px] px-2 py-0.5 rounded border border-amber-200 dark:border-amber-700">
                               2,00%
                             </span>
                           </td>
 
                           {/* Commission Value (R$) */}
-                          <td className="p-3.5 text-right font-mono font-black text-[#D92323] dark:text-amber-400 text-sm tabular-nums">
+                          <td className="p-3.5 text-right font-mono font-black text-emerald-700 dark:text-emerald-400 text-sm tabular-nums">
                             {formatCurrency(sellerSummary.totalComissaoValor)}
                           </td>
 
@@ -619,7 +619,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                               }
                               className={`px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                                 isExpanded
-                                  ? 'bg-[#0D3B8E] text-white shadow-xs'
+                                  ? 'bg-sky-600 text-white shadow-2xs'
                                   : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200'
                               }`}
                             >
@@ -635,19 +635,19 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
 
                         {/* Expandable Order List for Seller */}
                         {isExpanded && (
-                          <tr className="bg-blue-50/40 dark:bg-slate-900/90">
-                            <td colSpan={8} className="p-4 border-y border-blue-200 dark:border-slate-700">
+                          <tr className="bg-sky-50/40 dark:bg-slate-900/90">
+                            <td colSpan={8} className="p-4 border-y border-sky-200 dark:border-slate-700">
                               <div className="space-y-3">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-blue-200/60 dark:border-slate-800">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-sky-200/60 dark:border-slate-800">
                                   <div className="flex items-center gap-2">
-                                    <ShoppingBag className="w-4 h-4 text-[#0D3B8E] dark:text-blue-400" />
+                                    <ShoppingBag className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                                     <h5 className="font-bold text-xs text-slate-900 dark:text-white">
                                       Extrato de Vendas Vinculadas — {sellerSummary.vendedor.nome} ({sellerSummary.vendasVinculadas.length} pedidos)
                                     </h5>
                                   </div>
                                   <span className="text-[11px] text-slate-600 dark:text-slate-300">
                                     Total comissionado deste vendedor:{' '}
-                                    <strong className="text-[#D92323] dark:text-amber-400 font-mono">
+                                    <strong className="text-emerald-700 dark:text-emerald-400 font-mono">
                                       {formatCurrency(sellerSummary.totalComissaoValor)}
                                     </strong>{' '}
                                     (2% sobre {formatCurrency(sellerSummary.totalVendasVolume)})
@@ -656,7 +656,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
 
                                 {sellerSummary.vendasVinculadas.length === 0 ? (
                                   <p className="text-xs text-slate-500 dark:text-slate-400 italic py-2">
-                                    Nenhum pedido vinculado a este vendedor até o momento. Conforme os clientes selecionam o vendedor no checkout do kitGlobo, as vendas e comissões de 2% aparecem automaticamente aqui.
+                                    Nenhum pedido vinculado a este vendedor até o momento. Conforme os clientes selecionam o vendedor no checkout do KitEscolar, as vendas e comissões de 2% aparecem automaticamente aqui.
                                   </p>
                                 ) : (
                                   <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-800">
@@ -681,7 +681,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
                                             key={item.id}
                                             className="hover:bg-slate-50 dark:hover:bg-slate-700/40"
                                           >
-                                            <td className="p-2.5 font-mono font-bold text-[#0D3B8E] dark:text-blue-400">
+                                            <td className="p-2.5 font-mono font-bold text-sky-700 dark:text-sky-400">
                                               #{item.numero_pedido}
                                             </td>
                                             <td className="p-2.5 font-semibold text-slate-800 dark:text-slate-200">
@@ -745,7 +745,7 @@ export const SalesCommissionReport: React.FC<SalesCommissionReportProps> = ({
         {/* Footer Summary Note */}
         <div className="flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
           <div>
-            * A comissão de 2% (0.02) é creditada automaticamente a cada pedido concluído na Papelaria Globo.
+            * A comissão de 2% (0.02) é creditada automaticamente a cada pedido concluído no KitEscolar.
           </div>
           <div className="font-mono mt-1 sm:mt-0">
             Atualizado em: {new Date().toLocaleDateString('pt-BR')} às {new Date().toLocaleTimeString('pt-BR')}

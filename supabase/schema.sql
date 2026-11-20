@@ -1,5 +1,5 @@
 -- ====================================================================
--- BANCO DE DADOS SUPABASE - kitGlobo (Papelaria Globo Rio Branco - AC)
+-- BANCO DE DADOS SUPABASE - KitEscolar 2027 (Rio Branco - AC)
 -- Estrutura de Tabelas, Sequência Automática, RLS e Triggers
 -- Ano Letivo 2027
 -- ====================================================================
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS public.kits (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 5. Tabela: VENDEDORES (Gestão de Vendedores da Papelaria Globo)
+-- 5. Tabela: VENDEDORES (Gestão de Vendedores do KitEscolar)
 CREATE TABLE IF NOT EXISTS public.vendedores (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     codigo VARCHAR(20) NOT NULL UNIQUE,
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS public.vendedores (
     email VARCHAR(200) NOT NULL,
     telefone VARCHAR(50) NOT NULL,
     contato VARCHAR(50) NOT NULL,
-    unidade VARCHAR(100) DEFAULT 'Matriz Centro Rio Branco',
+    unidade VARCHAR(100) DEFAULT 'Atendimento Principal',
     ativo BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
@@ -199,3 +199,43 @@ FROM public.vendedores v
 LEFT JOIN public.pedidos p ON (p.vendedor_id = v.id::text OR p.vendedor_nome ILIKE '%' || v.nome || '%')
 GROUP BY v.id, v.codigo, v.nome, v.email, v.telefone, v.unidade, v.ativo
 ORDER BY total_vendas_bruto DESC;
+
+-- ====================================================================
+-- DATABASE WEBHOOK: ENVIAR PEDIDO WHATSAPP (EDGE FUNCTION)
+-- Aciona a Edge Function 'enviar-pedido-whatsapp' quando o status muda
+-- ====================================================================
+CREATE EXTENSION IF NOT EXISTS "pg_net";
+
+CREATE OR REPLACE FUNCTION public.tr_notify_order_status_whatsapp()
+RETURNS trigger AS $$
+DECLARE
+    edge_function_url TEXT := 'https://kitescolar-app.supabase.co/functions/v1/enviar-pedido-whatsapp';
+    anon_key TEXT := 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...';
+BEGIN
+    -- Dispara webhook quando o pedido é inserido ou quando o status é atualizado
+    IF (TG_OP = 'INSERT') OR (TG_OP = 'UPDATE' AND (NEW.status IS DISTINCT FROM OLD.status OR NEW.whatsapp_notificado IS DISTINCT FROM OLD.whatsapp_notificado)) THEN
+        PERFORM net.http_post(
+            url := edge_function_url,
+            headers := jsonb_build_object(
+                'Content-Type', 'application/json',
+                'Authorization', 'Bearer ' || anon_key
+            ),
+            body := jsonb_build_object(
+                'type', TG_OP,
+                'table', 'pedidos',
+                'schema', 'public',
+                'record', row_to_json(NEW),
+                'old_record', CASE WHEN TG_OP = 'UPDATE' THEN row_to_json(OLD) ELSE NULL END
+            )
+        );
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS tr_pedido_status_whatsapp ON public.pedidos;
+CREATE TRIGGER tr_pedido_status_whatsapp
+    AFTER INSERT OR UPDATE OF status, whatsapp_notificado ON public.pedidos
+    FOR EACH ROW
+    EXECUTE FUNCTION public.tr_notify_order_status_whatsapp();
+

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Calendar, Clock, MapPin, Store } from 'lucide-react';
+import { getStoreSettings } from '../services/storage';
 
 interface PickupSchedulerProps {
   selectedDate: string;
@@ -26,7 +27,8 @@ export const PickupScheduler: React.FC<PickupSchedulerProps> = ({
   onSelectDate,
   onSelectTime,
 }) => {
-  // Quick pre-selected dates for convenience (e.g. Next business days / 2027 Back to school)
+  const storeSettings = getStoreSettings();
+
   const today = new Date();
   const getFormattedDate = (offsetDays: number) => {
     const d = new Date();
@@ -45,33 +47,37 @@ export const PickupScheduler: React.FC<PickupSchedulerProps> = ({
   ];
 
   return (
-    <div className="bg-blue-50/60 border-2 border-[#0D3B8E]/20 rounded-2xl p-4 text-xs space-y-3.5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 font-black text-[#0D3B8E]">
-          <Calendar className="w-4 h-4 text-[#0D3B8E]" />
-          <span>Agendamento de Retirada Física</span>
+    <div className="bg-sky-50/60 border border-sky-200 rounded-2xl p-4 text-xs space-y-3.5">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-1.5 font-bold text-slate-800">
+          <Calendar className="w-4 h-4 text-sky-600" />
+          <span>Agendamento de Retirada</span>
         </div>
-        <span className="flex items-center gap-1 text-[11px] font-black text-[#0D3B8E] bg-[#FFC700] px-2.5 py-0.5 rounded-full border border-[#FFC700]">
-          <Store className="w-3.5 h-3.5 text-[#0D3B8E]" />
-          Retirada Grátis no Balcão
+        <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+          <Store className="w-3.5 h-3.5 text-emerald-600" />
+          Retirada Sem Taxas
         </span>
       </div>
 
-      {/* Store Address Notice */}
-      <div className="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#0D3B8E]/20 text-slate-700">
-        <MapPin className="w-4 h-4 text-[#D92323] shrink-0 mt-0.5" />
+      {/* Store Address Notice (Dynamic from StoreLocationSettings) */}
+      <div className="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-slate-700">
+        <MapPin className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
         <div className="text-[11px]">
-          <strong className="text-[#0D3B8E] block font-black">Balcão Papelaria Globo - Matriz Centro</strong>
-          <span className="text-slate-600">Av. Brasil, 452 - Centro, Rio Branco - AC · Horário: 08:00 às 18:00</span>
+          <strong className="text-slate-800 block font-bold">
+            Ponto Oficial {storeSettings.storeName}
+          </strong>
+          <span className="text-slate-600">
+            {storeSettings.address} · {storeSettings.hours}
+          </span>
         </div>
       </div>
 
       {/* Date Selection */}
       <div className="space-y-1.5">
-        <label className="block text-[11px] font-black text-[#0D3B8E]">
+        <label className="block text-[11px] font-bold text-slate-700">
           1. Escolha a data de comparecimento:
         </label>
-        
+
         {/* Quick Dates */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-2">
           {quickDates.map((q) => (
@@ -79,10 +85,10 @@ export const PickupScheduler: React.FC<PickupSchedulerProps> = ({
               key={q.date}
               type="button"
               onClick={() => onSelectDate(q.date)}
-              className={`p-2 rounded-xl text-center font-bold text-[11px] transition-colors border-2 cursor-pointer ${
+              className={`p-2 rounded-xl text-center font-semibold text-[11px] transition-colors border cursor-pointer ${
                 selectedDate === q.date
-                  ? 'bg-[#0D3B8E] text-[#FFC700] border-[#0D3B8E] shadow-sm'
-                  : 'bg-white hover:border-[#FFC700] text-slate-700 border-slate-200'
+                  ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                  : 'bg-white hover:border-sky-300 text-slate-700 border-slate-200'
               }`}
             >
               <div className="truncate">{q.label}</div>
@@ -93,21 +99,21 @@ export const PickupScheduler: React.FC<PickupSchedulerProps> = ({
 
         {/* Custom date input */}
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-600 font-bold">Ou selecione no calendário:</span>
+          <span className="text-[11px] text-slate-600 font-semibold">Ou selecione no calendário:</span>
           <input
             type="date"
             value={selectedDate}
             min={getFormattedDate(0)}
             onChange={(e) => onSelectDate(e.target.value)}
-            className="px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#0D3B8E] focus:ring-2 focus:ring-[#FFC700]"
+            className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200"
           />
         </div>
       </div>
 
       {/* Time Slot Selection */}
       <div className="space-y-1.5 pt-1">
-        <label className="flex items-center gap-1.5 text-[11px] font-black text-[#0D3B8E]">
-          <Clock className="w-3.5 h-3.5 text-[#0D3B8E]" />
+        <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+          <Clock className="w-3.5 h-3.5 text-sky-600" />
           2. Escolha o horário de preferência:
         </label>
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
@@ -116,10 +122,10 @@ export const PickupScheduler: React.FC<PickupSchedulerProps> = ({
               key={time}
               type="button"
               onClick={() => onSelectTime(time)}
-              className={`py-1.5 px-2 rounded-xl text-xs font-mono font-black text-center border-2 transition-all cursor-pointer ${
+              className={`py-1.5 px-2 rounded-xl text-xs font-mono font-bold text-center border transition-all cursor-pointer ${
                 selectedTime === time
-                  ? 'bg-[#FFC700] text-[#0D3B8E] border-[#FFC700] shadow-sm scale-102'
-                  : 'bg-white hover:border-[#FFC700]/70 text-slate-700 border-slate-200'
+                  ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                  : 'bg-white hover:border-sky-300 text-slate-700 border-slate-200'
               }`}
             >
               {time}

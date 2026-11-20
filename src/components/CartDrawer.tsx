@@ -90,7 +90,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     const vendedorObj = vendedores.find((v) => v.id === selectedVendedorId);
     const vendedorNome = vendedorObj
       ? `${vendedorObj.nome} (${vendedorObj.codigo})`
-      : 'Atendimento Central Papelaria Globo';
+      : 'Atendimento Central KitEscolar';
 
     onCheckout({
       cliente_nome: clienteNome.trim(),
@@ -107,22 +107,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-xs animate-fade-in">
       <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden">
         {/* Header */}
-        <div className="bg-[#0D3B8E] text-white p-4 flex items-center justify-between border-b-4 border-[#FFC700]">
+        <div className="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white p-4 flex items-center justify-between border-b border-sky-200">
           <div className="flex items-center gap-2">
-            <span className="bg-[#FFC700] text-[#0D3B8E] text-xs font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider">
-              Carrinho kitGlobo
+            <span className="bg-white/20 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-md uppercase tracking-wider">
+              Carrinho KitEscolar
             </span>
-            <span className="text-xs text-white/90 font-bold">({items.length} itens)</span>
+            <span className="text-xs text-sky-100 font-semibold">({items.length} itens)</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 text-white/85 hover:text-white rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
             aria-label="Fechar carrinho"
           >
-            <X className="w-5 h-5 text-[#FFC700]" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -146,7 +146,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </h4>
                   <button
                     onClick={onClearCart}
-                    className="text-[11px] text-rose-600 hover:text-rose-800 font-semibold"
+                    className="text-[11px] text-rose-600 hover:text-rose-800 font-semibold cursor-pointer"
                   >
                     Esvaziar carrinho
                   </button>
@@ -156,19 +156,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   {items.map((it) => (
                     <div
                       key={it.cart_id}
-                      className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white transition-colors space-y-2"
+                      className="p-3.5 rounded-2xl border border-slate-200 bg-sky-50/30 hover:bg-white transition-colors space-y-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-[#0D3B8E]">
+                            <span className="font-bold text-sm text-sky-800">
                               {it.escola_nome}
                             </span>
-                            <span className="text-[10px] bg-blue-100 text-[#0D3B8E] font-bold px-1.5 py-0.5 rounded">
+                            <span className="text-[10px] bg-sky-100 text-sky-800 font-bold px-1.5 py-0.5 rounded">
                               {it.turno}
                             </span>
                           </div>
-                          <div className="text-xs font-semibold text-slate-800 mt-0.5">
+                          <div className="text-xs font-semibold text-slate-700 mt-0.5">
                             {it.serie} · Aluno(a):{' '}
                             <strong className="text-slate-900">{it.aluno_nome}</strong>
                           </div>
@@ -183,7 +183,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           </span>
                           <button
                             onClick={() => onRemoveItem(it.cart_id)}
-                            className="text-slate-400 hover:text-rose-600 p-1 mt-1 transition-colors"
+                            className="text-slate-400 hover:text-rose-600 p-1 mt-1 transition-colors cursor-pointer"
                             title="Remover kit"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -215,7 +215,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 {/* 1. Customer Information */}
                 <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
-                    <UserCheck className="w-4 h-4 text-[#0D3B8E]" />
+                    <UserCheck className="w-4 h-4 text-sky-600" />
                     Dados do Responsável para Contato:
                   </h4>
 
@@ -230,7 +230,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         placeholder="Ex: Maria das Graças Souza"
                         value={clienteNome}
                         onChange={(e) => setClienteNome(e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0D3B8E]"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"
                       />
                     </div>
 
@@ -242,10 +242,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <input
                           type="tel"
                           required
-                          placeholder="(68) 99244-1234"
+                          placeholder="(68) 99282-7744"
                           value={clienteTelefone}
                           onChange={(e) => setClienteTelefone(e.target.value)}
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0D3B8E]"
+                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"
                         />
                       </div>
                       <div>
@@ -257,14 +257,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           placeholder="000.000.000-00"
                           value={clienteCpf}
                           onChange={(e) => setClienteCpf(e.target.value)}
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0D3B8E]"
+                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"
                         />
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* 2. Salesperson Selector (10 Vendedores Oficiais) */}
+                {/* 2. Salesperson Selector */}
                 <div className="space-y-2 bg-white p-4 rounded-2xl border border-slate-200">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-slate-800 uppercase tracking-wide">
@@ -275,13 +275,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    Se você foi indicado ou está sendo atendido por um de nossos 10 consultores da Papelaria Globo, selecione abaixo:
+                    Se você foi indicado ou está sendo atendido por um de nossos consultores do KitEscolar, selecione abaixo:
                   </p>
 
                   <select
                     value={selectedVendedorId}
                     onChange={(e) => setSelectedVendedorId(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0D3B8E]"
+                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"
                   >
                     {vendedores.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -302,16 +302,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 {/* 4. Payment Method & Change Simulator */}
                 <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
                   <label className="text-xs font-bold text-slate-800 uppercase tracking-wide block">
-                    Forma de Pagamento na Papelaria Globo:
+                    Forma de Pagamento no KitEscolar:
                   </label>
 
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => setFormaPagamento('pix')}
-                      className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 text-xs ${
+                      className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 text-xs cursor-pointer ${
                         formaPagamento === 'pix'
-                          ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold ring-2 ring-emerald-500/20'
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-800 font-bold ring-2 ring-emerald-200'
                           : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -322,9 +322,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => setFormaPagamento('dinheiro')}
-                      className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 text-xs ${
+                      className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 text-xs cursor-pointer ${
                         formaPagamento === 'dinheiro'
-                          ? 'bg-amber-50 border-amber-500 text-amber-800 font-bold ring-2 ring-amber-500/20'
+                          ? 'bg-amber-50 border-amber-400 text-amber-800 font-bold ring-2 ring-amber-200'
                           : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -335,13 +335,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => setFormaPagamento('cartao_presencial')}
-                      className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 text-xs ${
+                      className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 text-xs cursor-pointer ${
                         formaPagamento === 'cartao_presencial'
-                          ? 'bg-blue-50 border-blue-500 text-blue-800 font-bold ring-2 ring-blue-500/20'
+                          ? 'bg-sky-50 border-sky-400 text-sky-800 font-bold ring-2 ring-sky-200'
                           : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      <CreditCard className="w-4 h-4 text-blue-600" />
+                      <CreditCard className="w-4 h-4 text-sky-600" />
                       <span>Cartão Balcão</span>
                     </button>
                   </div>
@@ -362,21 +362,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <div className="bg-emerald-50/70 border border-emerald-200 p-3 rounded-xl text-xs text-emerald-900 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                        <span>Chave PIX Oficial Papelaria Globo:</span>
+                        <span>Chave PIX / WhatsApp KitEscolar:</span>
                       </div>
                       <div className="font-mono font-bold bg-white p-2 rounded-lg border border-emerald-200 text-center select-all">
-                        financeiro@papelariaglobo.com.br
+                        (68) 99282-7744
                       </div>
                       <p className="text-[11px] text-emerald-700">
-                        Você também poderá escanear o QR Code impresso no comprovante ou pagar diretamente no balcão no ato da retirada.
+                        Você também poderá pagar diretamente no ato da retirada conforme o local combinado.
                       </p>
                     </div>
                   )}
 
                   {formaPagamento === 'cartao_presencial' && (
-                    <div className="bg-blue-50/70 border border-blue-200 p-3 rounded-xl text-xs text-blue-900 space-y-1">
-                      <span className="font-bold block">Parcelamento no Balcão:</span>
-                      <p className="text-[11px] text-blue-800">
+                    <div className="bg-sky-50/70 border border-sky-200 p-3 rounded-xl text-xs text-sky-900 space-y-1">
+                      <span className="font-bold block">Parcelamento na Retirada:</span>
+                      <p className="text-[11px] text-sky-800">
                         Aceitamos todas as bandeiras (Visa, Mastercard, Elo, Hipercard). Parcelamento em até 6x sem juros para listas escolares 2027.
                       </p>
                     </div>
@@ -400,19 +400,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-base">
-                    <span className="font-black text-slate-900">Total a Pagar na Retirada:</span>
-                    <span className="text-2xl font-black text-[#D92323] font-mono tabular-nums">
+                    <span className="font-extrabold text-slate-900">Total a Pagar na Retirada:</span>
+                    <span className="text-2xl font-black text-sky-700 font-mono tabular-nums">
                       {formatCurrency(total)}
                     </span>
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full flex items-center justify-center gap-2 py-3.5 px-4 text-sm font-black text-[#0D3B8E] bg-[#FFC700] hover:bg-[#E5B300] border-2 border-[#FFC700] rounded-2xl shadow-xl transition-transform active:scale-98 cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 px-4 text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-2xl shadow-lg transition-transform active:scale-98 cursor-pointer"
                   >
-                    <Sparkles className="w-4 h-4 text-[#D92323]" />
+                    <Sparkles className="w-4 h-4 text-amber-200" />
                     <span>Finalizar Pedido e Agendar Retirada</span>
-                    <ArrowRight className="w-4 h-4 text-[#0D3B8E]" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </form>

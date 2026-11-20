@@ -11,6 +11,7 @@ import {
 } from '../types';
 import { formatCurrency, downloadOrderPdf } from '../services/pdfGenerator';
 import { getWhatsAppShareUrl, OFFICIAL_WHATSAPP_NUMBER } from '../services/whatsapp';
+import { getStoreSettings } from '../services/storage';
 import { useToast } from './Toast';
 import {
   ShieldCheck,
@@ -112,6 +113,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [novaEscolaNome, setNovaEscolaNome] = useState('');
   const [novaEscolaEndereco, setNovaEscolaEndereco] = useState('');
   const [novaEscolaBairro, setNovaEscolaBairro] = useState('');
+  const [novaEscolaLogo, setNovaEscolaLogo] = useState<string | null>(null);
 
   // New Turma Modal state
   const [showAddTurma, setShowAddTurma] = useState(false);
@@ -377,8 +379,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [editEscolaEndereco, setEditEscolaEndereco] = useState('');
   const [editEscolaBairro, setEditEscolaBairro] = useState('');
   const [editEscolaTelefone, setEditEscolaTelefone] = useState('');
-  const [editEscolaBadgeColor, setEditEscolaBadgeColor] = useState('#0D3B8E');
+  const [editEscolaBadgeColor, setEditEscolaBadgeColor] = useState('#3B82F6');
   const [editEscolaAtivo, setEditEscolaAtivo] = useState(true);
+  const [editEscolaLogo, setEditEscolaLogo] = useState<string | null>(null);
 
   // Extra Product Edit State
   const [showEditExtraModal, setShowEditExtraModal] = useState(false);
@@ -447,14 +450,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     } else if (newStatus === 'finalizado') {
       notified = true;
       notifyOrderStatusChange(pedido.numero_pedido, 'finalizado', pedido.aluno_nome);
-      // Edge function triggered
-      const waUrl = getWhatsAppShareUrl(updated, OFFICIAL_WHATSAPP_NUMBER);
       showToast(
         `Pedido #${pedido.numero_pedido} FINALIZADO!`,
-        `Edge Function disparada: Notificação enviada para o WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}.`,
+        `Edge Function acionada para o WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}.`,
         'success'
       );
-      window.open(waUrl, '_blank');
     } else {
       showToast(
         `Status do Pedido #${pedido.numero_pedido} Atualizado`,
@@ -486,7 +486,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       endereco: novaEscolaEndereco.trim() || 'Rio Branco - AC',
       bairro: novaEscolaBairro.trim() || 'Centro, Rio Branco - AC',
       ativo: true,
-      badge_color: '#0D3B8E',
+      badge_color: '#3B82F6',
+      logo_url: novaEscolaLogo || undefined,
     };
 
     onSaveEscola(nova);
@@ -495,6 +496,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setNovaEscolaNome('');
     setNovaEscolaEndereco('');
     setNovaEscolaBairro('');
+    setNovaEscolaLogo(null);
   };
 
   // Submit Nova Turma
@@ -523,8 +525,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setEditEscolaEndereco(esc.endereco);
     setEditEscolaBairro(esc.bairro);
     setEditEscolaTelefone(esc.telefone || '');
-    setEditEscolaBadgeColor(esc.badge_color || '#0D3B8E');
+    setEditEscolaBadgeColor(esc.badge_color || '#3B82F6');
     setEditEscolaAtivo(esc.ativo);
+    setEditEscolaLogo(esc.logo_url || null);
     setShowEditEscola(true);
   };
 
@@ -540,6 +543,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       telefone: editEscolaTelefone.trim() || undefined,
       badge_color: editEscolaBadgeColor,
       ativo: editEscolaAtivo,
+      logo_url: editEscolaLogo || undefined,
     };
 
     onSaveEscola(updated);
@@ -592,7 +596,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       ...editingExtra,
       nome: editExtraNome.trim(),
       preco: parseFloat(editExtraPreco) || 0,
-      descricao: editExtraDescricao.trim() || 'Item adicional comercializado pela Papelaria Globo',
+      descricao: editExtraDescricao.trim() || 'Item adicional comercializado pela KitEscolar',
       categoria: editExtraCategoria,
       foto_url: editExtraImagePreview || undefined,
     };
@@ -652,17 +656,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // Render Login Gate if user is not logged in as admin
   if (!isAdminLoggedIn) {
     return (
-      <div className="bg-white rounded-3xl border-2 border-[#0D3B8E]/20 shadow-2xl overflow-hidden my-6 max-w-lg mx-auto p-6 sm:p-8">
+      <div className="bg-white rounded-3xl border border-sky-200/80 shadow-lg overflow-hidden my-6 max-w-lg mx-auto p-6 sm:p-8">
         <div className="text-center space-y-3">
-          <div className="w-14 h-14 bg-[#0D3B8E] text-[#FFC700] rounded-2xl flex items-center justify-center mx-auto shadow-md border-2 border-[#FFC700]">
+          <div className="w-14 h-14 bg-sky-100 text-sky-700 rounded-2xl flex items-center justify-center mx-auto shadow-xs border border-sky-200">
             <Lock className="w-8 h-8" />
           </div>
 
           <div>
-            <span className="bg-[#FFC700] text-[#0D3B8E] text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+            <span className="bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
               Área Restrita · Firebase Auth
             </span>
-            <h3 className="text-xl font-black text-[#0D3B8E] mt-1">Painel Administrativo Papelaria Globo</h3>
+            <h3 className="text-xl font-black text-sky-900 mt-1.5">Painel Administrativo KitEscolar</h3>
             <p className="text-xs text-slate-500">
               Acesso exclusivo para administradores autorizados da gestão 2027.
             </p>
@@ -675,7 +679,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             type="button"
             onClick={handleGoogleLogin}
             disabled={isGoogleLoading}
-            className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-2xl border-2 border-slate-300 shadow-md hover:shadow-lg transition-all active:scale-[0.99] cursor-pointer disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-2xl border border-slate-300 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer disabled:opacity-50"
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
               <path
@@ -700,13 +704,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </span>
           </button>
 
-          <div className="bg-blue-50/80 border border-blue-200/80 p-2.5 rounded-xl text-[11px] text-[#0D3B8E] space-y-1">
+          <div className="bg-sky-50/80 border border-sky-200/80 p-2.5 rounded-xl text-[11px] text-sky-800 space-y-1">
             <span className="font-bold flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#0D3B8E]" />
-              E-mails com liberação de acesso Google:
+              <ShieldCheck className="w-3.5 h-3.5 text-sky-700" />
+              E-mails autorizados no Firebase Auth:
             </span>
             <p className="text-[10px] text-slate-600 font-mono">
-              acreanamarcia@gmail.com · gerencia@papelariaglobo.com.br · diretoria@papelariaglobo.com.br
+              acreanamarcia@gmail.com · diretoria@papelariaglobo.com.br
             </p>
           </div>
 
@@ -731,12 +735,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               }}
               className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                 adminEmail === 'acreanamarcia@gmail.com'
-                  ? 'border-[#0D3B8E] bg-blue-50/70 ring-2 ring-[#0D3B8E]/20'
+                  ? 'border-sky-400 bg-sky-50/70 ring-2 ring-sky-200'
                   : 'border-slate-200 hover:border-slate-300 bg-slate-50'
               }`}
             >
-              <div className="flex items-center gap-1.5 font-bold text-[#0D3B8E]">
-                <UserCheck className="w-4 h-4 text-[#D92323]" />
+              <div className="flex items-center gap-1.5 font-bold text-sky-800">
+                <UserCheck className="w-4 h-4 text-sky-600" />
                 <span>Pessoa 1: Márcia (Gmail)</span>
               </div>
               <span className="text-[11px] text-slate-500 block truncate">acreanamarcia@gmail.com</span>
@@ -751,16 +755,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               }}
               className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                 adminEmail === 'diretoria@papelariaglobo.com.br'
-                  ? 'border-[#0D3B8E] bg-blue-50/70 ring-2 ring-[#0D3B8E]/20'
+                  ? 'border-sky-400 bg-sky-50/70 ring-2 ring-sky-200'
                   : 'border-slate-200 hover:border-slate-300 bg-slate-50'
               }`}
             >
-              <div className="flex items-center gap-1.5 font-bold text-[#0D3B8E]">
-                <UserCheck className="w-4 h-4 text-[#FFC700]" />
+              <div className="flex items-center gap-1.5 font-bold text-sky-800">
+                <UserCheck className="w-4 h-4 text-amber-500" />
                 <span>Pessoa 2: Roberto Melo</span>
               </div>
               <span className="text-[11px] text-slate-500 block truncate">diretoria@papelariaglobo.com.br</span>
-              <span className="text-[10px] text-purple-700 font-bold block mt-0.5">Nível 2 · Finanças & Auditoria</span>
+              <span className="text-[10px] text-indigo-700 font-bold block mt-0.5">Nível 2 · Finanças & Auditoria</span>
             </button>
           </div>
         </div>
@@ -775,7 +779,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               required
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#0D3B8E] focus:ring-2 focus:ring-[#FFC700]"
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
             />
           </div>
 
@@ -788,12 +792,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               required
               value={adminPassword}
               onChange={(e) => setAdminPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#0D3B8E] focus:ring-2 focus:ring-[#FFC700]"
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
             />
           </div>
 
           {loginError && (
-            <div className="p-2.5 bg-rose-50 border border-[#D92323]/40 rounded-xl text-[#D92323] text-[11px] font-bold flex items-center gap-1.5">
+            <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-[11px] font-bold flex items-center gap-1.5">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{loginError}</span>
             </div>
@@ -801,7 +805,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           <button
             type="submit"
-            className="w-full py-3 px-4 bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] font-black rounded-xl shadow-md border-2 border-[#FFC700] transition-transform active:scale-95 cursor-pointer text-xs"
+            className="w-full py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer text-xs"
           >
             Entrar com Nível de Acesso Autorizado
           </button>
@@ -810,21 +814,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     );
   }
 
+  const storeSettings = getStoreSettings();
+
   return (
-    <div className="bg-white rounded-3xl border-2 border-[#0D3B8E]/20 shadow-2xl overflow-hidden my-6">
-      {/* Cabeçalho Limpo para Impressão com Dados Oficiais da Papelaria Globo */}
-      <div className="hidden print:block p-6 border-b-2 border-slate-900 bg-white">
+    <div className="bg-white rounded-3xl border border-sky-200/80 shadow-lg overflow-hidden my-6">
+      {/* Cabeçalho Limpo para Impressão com Dados da Loja */}
+      <div className="hidden print:block p-6 border-b-2 border-slate-800 bg-white">
         <div className="flex justify-between items-start">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[#D92323] font-black text-sm tracking-wider">PAPELARIA</span>
-              <span className="font-black text-[#0D3B8E] text-xl">GLOBO LTDA</span>
-              <span className="bg-[#FFC700] text-[#0D3B8E] text-[10px] font-black px-2 py-0.5 rounded">kitGlobo 2027</span>
+              <span className="font-black text-sky-800 text-xl">{storeSettings.storeName.toUpperCase()}</span>
+              <span className="bg-sky-100 text-sky-800 border border-sky-200 text-[10px] font-bold px-2 py-0.5 rounded">
+                KitEscolar 2027
+              </span>
             </div>
             <p className="text-xs text-slate-700 mt-1 font-semibold">
-              CNPJ: 04.123.456/0001-89 · Av. Brasil, 452 - Centro, Rio Branco - AC · CEP 69900-068
+              {storeSettings.address} · WhatsApp: {storeSettings.whatsappFormatted}
             </p>
-            <p className="text-xs font-bold text-[#0D3B8E] mt-1">
+            <p className="text-xs font-bold text-sky-800 mt-1">
               RELATÓRIO GERENCIAL OFICIAL · {activeTab === 'financeiro' ? 'Dashboard Financeiro de Vendas' : activeTab === 'estoque' ? 'Monitoramento de Estoque de Kits (Alerta 80%)' : activeTab === 'comissoes' ? 'Relatório de Comissões de Vendas (2%)' : 'Controle Operacional e Pedidos'}
             </p>
           </div>
@@ -837,23 +844,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       </div>
 
       {/* Admin Top Bar com Usuário Logado */}
-      <div className="bg-[#0D3B8E] text-white p-5 border-b-4 border-[#FFC700] no-print">
+      <div className="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white p-5 border-b border-sky-200/60 no-print">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#D92323] flex items-center justify-center text-white shadow-md border-2 border-[#FFC700]">
+            <div className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-white shadow-xs border border-white/30">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl font-black text-white">Painel Administrativo Papelaria Globo</h2>
-                <span className="bg-[#FFC700] text-[#0D3B8E] text-[10px] font-black px-2 py-0.5 rounded uppercase">
+                <h2 className="text-xl font-black text-white">Painel Administrativo KitEscolar</h2>
+                <span className="bg-white/20 text-white border border-white/25 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
                   {loggedAdminUser.cargo}
                 </span>
               </div>
-              <p className="text-xs text-blue-200 mt-0.5 flex items-center gap-1.5">
+              <p className="text-xs text-sky-100 mt-0.5 flex items-center gap-1.5">
                 <span>Operador: <strong>{loggedAdminUser.nome}</strong> ({loggedAdminUser.email})</span>
                 <span>·</span>
-                <span className="text-emerald-300 font-bold">{loggedAdminUser.nivelLabel}</span>
+                <span className="text-emerald-200 font-bold">{loggedAdminUser.nivelLabel}</span>
               </p>
             </div>
           </div>
@@ -863,10 +870,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               onClick={() => {
                 window.print();
               }}
-              className="no-print flex items-center gap-1.5 px-3 py-1.5 text-xs font-black bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] rounded-xl shadow-md border-2 border-[#FFC700] transition-transform active:scale-95 cursor-pointer"
+              className="no-print flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-white hover:bg-sky-50 text-sky-700 rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
               title="Gerar versão impressa limpa com gráficos e resumos financeiros"
             >
-              <Printer className="w-3.5 h-3.5 text-[#0D3B8E]" />
+              <Printer className="w-3.5 h-3.5 text-sky-700" />
               <span>Imprimir Relatório</span>
             </button>
 
@@ -877,7 +884,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   showToast('Dados restaurados', 'Banco resetado com os dados iniciais.', 'info');
                 }
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-xl border border-white/20 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 text-white rounded-xl border border-white/25 transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Restaurar Seeds</span>
@@ -885,7 +892,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
             <button
               onClick={handleAdminLogout}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-black bg-[#D92323] hover:bg-[#B91C1C] text-white rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-rose-500/90 hover:bg-rose-600 text-white rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               <span>Trocar Usuário / Sair</span>
             </button>
@@ -893,16 +900,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         </div>
 
         {/* Navigation Tabs (Dashboard Financeiro, Estoque Monitor, Comissões, Vendedores, Pedidos...) */}
-        <div className="flex items-center gap-1 overflow-x-auto pt-4 mt-2 border-t border-white/10 text-xs no-print">
+        <div className="flex items-center gap-1 overflow-x-auto pt-4 mt-2 border-t border-white/15 text-xs no-print">
           <button
             onClick={() => setActiveTab('financeiro')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'financeiro'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
-            <BarChart3 className="w-4 h-4 text-[#D92323]" />
+            <BarChart3 className="w-4 h-4 text-sky-600" />
             <span>Dashboard Financeiro</span>
           </button>
 
@@ -910,8 +917,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('estoque')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'estoque'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
             <AlertTriangle className="w-4 h-4 text-amber-400" />
@@ -922,8 +929,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('comissoes')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'comissoes'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
             <Percent className="w-4 h-4" />
@@ -934,8 +941,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('vendedores')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'vendedores'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -946,8 +953,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('pedidos')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'pedidos'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
             <Package className="w-4 h-4" />
@@ -958,8 +965,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('escolas')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'escolas'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
             <School className="w-4 h-4" />
@@ -970,8 +977,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('turmas')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'turmas'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
             <GraduationCap className="w-4 h-4" />
@@ -982,8 +989,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('kits')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'kits'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -994,8 +1001,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('supabase')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
               activeTab === 'supabase'
-                ? 'bg-[#FFC700] text-[#0D3B8E] shadow-sm'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'bg-white text-sky-700 shadow-xs'
+                : 'text-sky-100 hover:text-white hover:bg-white/15'
             }`}
           >
             <Database className="w-4 h-4" />
@@ -1049,7 +1056,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onClick={() => setStatusFilter(st.id)}
                   className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-colors ${
                     statusFilter === st.id
-                      ? 'bg-[#0D3B8E] text-white shadow-xs'
+                      ? 'bg-sky-600 text-white shadow-xs'
                       : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
                   }`}
                 >
@@ -1085,7 +1092,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       pago: 'bg-blue-100 text-blue-800 border-blue-300',
                       em_separacao: 'bg-purple-100 text-purple-800 border-purple-300',
                       pronto_retirada: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-                      finalizado: 'bg-slate-900 text-white border-slate-900',
+                      finalizado: 'bg-slate-700 text-white border-slate-700',
                     };
 
                     const statusLabels: Record<OrderStatus, string> = {
@@ -1098,7 +1105,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                     return (
                       <tr key={ped.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="p-3.5 font-mono font-bold text-[#0D3B8E] whitespace-nowrap">
+                        <td className="p-3.5 font-mono font-bold text-sky-700 whitespace-nowrap">
                           #{ped.numero_pedido}
                         </td>
                         <td className="p-3.5">
@@ -1151,7 +1158,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             <button
                               onClick={() => downloadOrderPdf(ped)}
                               title="Baixar PDF do Pedido"
-                              className="p-1.5 bg-slate-100 hover:bg-slate-200 text-[#0D3B8E] rounded-lg transition-colors"
+                              className="p-1.5 bg-slate-100 hover:bg-slate-200 text-sky-700 rounded-lg transition-colors"
                             >
                               <FileText className="w-4 h-4" />
                             </button>
@@ -1161,7 +1168,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               href={getWhatsAppShareUrl(ped, OFFICIAL_WHATSAPP_NUMBER)}
                               target="_blank"
                               rel="noreferrer"
-                              title="Enviar WhatsApp da Papelaria Globo"
+                              title="Enviar WhatsApp da KitEscolar"
                               className="p-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg transition-colors"
                             >
                               <Phone className="w-4 h-4" />
@@ -1181,21 +1188,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Tab 2: Cadastro & Gestão Completa de Escolas */}
       {activeTab === 'escolas' && (
         <div className="p-5 space-y-5 text-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-blue-50/70 p-4 rounded-2xl border border-[#0D3B8E]/20">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sky-50/70 p-4 rounded-2xl border border-sky-200/80">
             <div>
-              <h3 className="text-base font-black text-[#0D3B8E]">
+              <h3 className="text-base font-black text-sky-900">
                 Escolas Particulares Parceiras de Rio Branco - AC
               </h3>
               <p className="text-slate-600 text-[11px] mt-0.5">
-                Cadastre instituições, edite endereços, contatos e gerencie turmas do catálogo 2027
+                Cadastre instituições, atualize logotipos, endereços, contatos e turmas do catálogo 2027
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowAddEscola(true)}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] font-black rounded-xl shadow-md border-2 border-[#FFC700] transition-transform active:scale-95 cursor-pointer self-start sm:self-auto"
+              className="flex items-center gap-1.5 px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-xs transition-transform active:scale-95 cursor-pointer self-start sm:self-auto"
             >
-              <Plus className="w-4 h-4 text-[#0D3B8E]" />
+              <Plus className="w-4 h-4 text-sky-100" />
               <span>+ Cadastrar Nova Escola</span>
             </button>
           </div>
@@ -1203,21 +1210,29 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {escolas.map((esc) => {
               const escTurmas = turmas.filter((t) => t.escola_id === esc.id);
-              const badgeBg = esc.badge_color || '#0D3B8E';
+              const badgeBg = esc.badge_color || '#3B82F6';
 
               return (
                 <div
                   key={esc.id}
-                  className="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#FFC700] transition-all space-y-3 flex flex-col justify-between shadow-xs"
+                  className="p-4 rounded-2xl border border-slate-200 bg-white hover:border-sky-300 transition-all space-y-3 flex flex-col justify-between shadow-xs"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <div
-                          className="w-4 h-4 rounded-full shrink-0 border border-black/10"
-                          style={{ backgroundColor: badgeBg }}
-                          title={`Cor da instituição: ${badgeBg}`}
-                        />
+                      <div className="flex items-center gap-2.5">
+                        {esc.logo_url ? (
+                          <img
+                            src={esc.logo_url}
+                            alt={`Logo ${esc.nome}`}
+                            className="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0"
+                          />
+                        ) : (
+                          <div
+                            className="w-4 h-4 rounded-full shrink-0 border border-black/10"
+                            style={{ backgroundColor: badgeBg }}
+                            title={`Cor da instituição: ${badgeBg}`}
+                          />
+                        )}
                         <span className="font-black text-sm text-slate-900 leading-snug">{esc.nome}</span>
                       </div>
                       <button
@@ -1240,7 +1255,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </p>
 
                     {esc.telefone && (
-                      <p className="text-[11px] text-[#0D3B8E] font-semibold flex items-center gap-1">
+                      <p className="text-[11px] text-sky-700 font-semibold flex items-center gap-1">
                         <Phone className="w-3.5 h-3.5" />
                         <span>{esc.telefone}</span>
                       </p>
@@ -1256,8 +1271,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => handleOpenEditEscola(esc)}
-                        className="p-1.5 text-slate-600 hover:text-[#0D3B8E] hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
-                        title="Editar escola"
+                        className="p-1.5 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer"
+                        title="Editar escola e logotipo"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
@@ -1265,7 +1280,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteEscola(esc)}
-                        className="p-1.5 text-slate-400 hover:text-[#D92323] hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                         title="Excluir escola"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1279,19 +1294,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           {/* Modal Nova Escola */}
           {showAddEscola && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
               <form
                 onSubmit={handleCreateEscola}
-                className="bg-white p-6 rounded-3xl max-w-md w-full space-y-4 shadow-2xl border-2 border-[#0D3B8E]/20 text-xs"
+                className="bg-white p-6 rounded-3xl max-w-md w-full space-y-4 shadow-xl border border-sky-200/80 text-xs max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-[#0D3B8E] text-[#FFC700] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
                       <School className="w-4 h-4" />
                     </div>
                     <div>
                       <h4 className="text-sm font-black text-slate-900">Cadastrar Nova Escola em Rio Branco</h4>
-                      <p className="text-[11px] text-slate-500">Parceiro Oficial kitGlobo 2027</p>
+                      <p className="text-[11px] text-slate-500">Parceiro Oficial KitEscolar 2027</p>
                     </div>
                   </div>
                   <button
@@ -1313,7 +1328,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Ex: Colégio Anglo Acre"
                     value={novaEscolaNome}
                     onChange={(e) => setNovaEscolaNome(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -1326,7 +1341,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Ex: Av. Ceará, 2500"
                     value={novaEscolaEndereco}
                     onChange={(e) => setNovaEscolaEndereco(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -1339,8 +1354,42 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Ex: Bosque, Rio Branco - AC"
                     value={novaEscolaBairro}
                     onChange={(e) => setNovaEscolaBairro(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
+                </div>
+
+                {/* Upload da Logo da Escola */}
+                <div className="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                  <label className="text-[11px] font-bold text-slate-700 block">
+                    Logotipo da Escola (Opcional):
+                  </label>
+                  {novaEscolaLogo ? (
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={novaEscolaLogo}
+                        alt="Preview da logo"
+                        className="w-12 h-12 rounded-xl object-cover border border-sky-200 bg-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setNovaEscolaLogo(null)}
+                        className="text-[11px] text-rose-600 font-bold hover:underline cursor-pointer"
+                      >
+                        Remover Logo
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-slate-700 font-semibold cursor-pointer hover:bg-slate-100">
+                      <Upload className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Carregar Logotipo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleLocalImageUpload(e, setNovaEscolaLogo)}
+                      />
+                    </label>
+                  )}
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1353,7 +1402,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#0D3B8E] hover:bg-[#09265E] text-white font-black rounded-xl shadow-md border-2 border-[#FFC700] cursor-pointer"
+                    className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-sm cursor-pointer"
                   >
                     Salvar Escola
                   </button>
@@ -1364,14 +1413,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           {/* Modal Editar Escola */}
           {showEditEscola && editingEscola && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
               <form
                 onSubmit={handleSaveEditEscola}
-                className="bg-white p-6 rounded-3xl max-w-md w-full space-y-4 shadow-2xl border-2 border-[#0D3B8E]/20 text-xs"
+                className="bg-white p-6 rounded-3xl max-w-md w-full space-y-4 shadow-xl border border-sky-200/80 text-xs max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-[#FFC700] text-[#0D3B8E] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
                       <Edit3 className="w-4 h-4" />
                     </div>
                     <div>
@@ -1400,7 +1449,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     required
                     value={editEscolaNome}
                     onChange={(e) => setEditEscolaNome(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -1412,7 +1461,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     type="text"
                     value={editEscolaEndereco}
                     onChange={(e) => setEditEscolaEndereco(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -1424,7 +1473,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     type="text"
                     value={editEscolaBairro}
                     onChange={(e) => setEditEscolaBairro(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -1437,8 +1486,53 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Ex: (68) 3224-4000"
                     value={editEscolaTelefone}
                     onChange={(e) => setEditEscolaTelefone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
+                </div>
+
+                {/* Upload / Substituição da Logo da Escola */}
+                <div className="space-y-2 bg-sky-50/50 p-3 rounded-2xl border border-sky-200/80">
+                  <label className="text-[11px] font-bold text-sky-900 block">
+                    Logotipo Oficial da Escola (Ex.: Colégio Meta):
+                  </label>
+                  {editEscolaLogo ? (
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={editEscolaLogo}
+                          alt={`Logo ${editEscolaNome}`}
+                          className="w-12 h-12 rounded-xl object-cover border border-sky-200 bg-white"
+                        />
+                        <label className="text-[11px] text-sky-700 font-bold hover:underline cursor-pointer">
+                          Trocar Logo
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleLocalImageUpload(e, setEditEscolaLogo)}
+                          />
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setEditEscolaLogo(null)}
+                        className="text-[11px] text-rose-600 font-bold hover:underline cursor-pointer"
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-slate-700 font-semibold cursor-pointer hover:bg-slate-100">
+                      <Upload className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Selecionar Nova Logo (PNG, JPG, WEBP)</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleLocalImageUpload(e, setEditEscolaLogo)}
+                      />
+                    </label>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
@@ -1447,7 +1541,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     id="editEscolaAtivo"
                     checked={editEscolaAtivo}
                     onChange={(e) => setEditEscolaAtivo(e.target.checked)}
-                    className="w-4 h-4 text-[#0D3B8E] rounded focus:ring-[#FFC700]"
+                    className="w-4 h-4 text-sky-600 rounded focus:ring-sky-300"
                   />
                   <label htmlFor="editEscolaAtivo" className="text-xs font-bold text-slate-800 cursor-pointer">
                     Escola Ativa (Visível na Vitrine Pública)
@@ -1467,7 +1561,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#0D3B8E] hover:bg-[#09265E] text-white font-black rounded-xl shadow-md border-2 border-[#FFC700] cursor-pointer"
+                    className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-sm cursor-pointer"
                   >
                     Salvar Alterações
                   </button>
@@ -1492,9 +1586,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
             <button
               onClick={() => setShowAddTurma(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] font-black rounded-xl shadow-xs border border-[#FFC700] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-[#0D3B8E]" />
+              <Plus className="w-4 h-4 text-sky-100" />
               <span>Nova Turma 2027</span>
             </button>
           </div>
@@ -1517,7 +1611,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   return (
                     <tr key={t.id} className="hover:bg-slate-50">
-                      <td className="p-3 font-semibold text-[#0D3B8E]">{escolaObj?.nome || 'Escola'}</td>
+                      <td className="p-3 font-semibold text-sky-800">{escolaObj?.nome || 'Escola'}</td>
                       <td className="p-3 font-bold text-slate-800">{t.serie}</td>
                       <td className="p-3 text-slate-600">{t.turno}</td>
                       <td className="p-3 font-mono font-bold text-slate-700">{t.ano_letivo}</td>
@@ -1541,10 +1635,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           {/* Modal Nova Turma */}
           {showAddTurma && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
               <form
                 onSubmit={handleCreateTurma}
-                className="bg-white p-5 rounded-3xl max-w-md w-full space-y-3.5 shadow-2xl border border-slate-200"
+                className="bg-white p-5 rounded-3xl max-w-md w-full space-y-3.5 shadow-xl border border-slate-200"
               >
                 <h4 className="text-base font-bold text-slate-900">Vincular Nova Turma para 2027</h4>
                 <div>
@@ -1600,7 +1694,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#0D3B8E] text-white font-bold rounded-xl"
+                    className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl"
                   >
                     Salvar Turma
                   </button>
@@ -1626,7 +1720,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   setSelectedKitTurmaId(e.target.value);
                   setIsEditingPrice(false);
                 }}
-                className="px-3.5 py-2.5 bg-white border-2 border-slate-300 rounded-xl font-bold text-xs text-slate-900 focus:border-[#0D3B8E] focus:outline-none"
+                className="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-bold text-xs text-slate-900 focus:border-sky-400 focus:outline-none"
               >
                 {turmas.map((t) => {
                   const esc = escolas.find((e) => e.id === t.escola_id);
@@ -1654,7 +1748,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         step="0.01"
                         value={tempPrice}
                         onChange={(e) => setTempPrice(e.target.value)}
-                        className="w-24 px-2 py-1 border-2 border-[#0D3B8E] rounded-lg font-mono font-bold text-xs"
+                        className="w-24 px-2 py-1 border border-sky-400 rounded-lg font-mono font-bold text-xs"
                       />
                       <button
                         type="button"
@@ -1684,7 +1778,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <span className="text-xl font-black text-[#D92323] font-mono tabular-nums">
+                    <span className="text-xl font-black text-sky-700 font-mono tabular-nums">
                       {formatCurrency(activeKit.preco)}
                     </span>
                   )}
@@ -1697,7 +1791,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       setTempPrice(activeKit.preco.toString());
                       setIsEditingPrice(true);
                     }}
-                    className="p-2 text-slate-500 hover:text-[#0D3B8E] hover:bg-blue-50 rounded-xl transition-colors cursor-pointer"
+                    className="p-2 text-slate-500 hover:text-sky-700 hover:bg-sky-50 rounded-xl transition-colors cursor-pointer"
                     title="Editar Preço Base"
                   >
                     <Edit3 className="w-4 h-4" />
@@ -1710,9 +1804,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           {activeKit ? (
             <div className="space-y-6">
               {/* Barra de Ações: Adicionar Itens e Produtos Extras com Imagens */}
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-blue-50/70 border border-[#0D3B8E]/20 rounded-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-sky-50/70 border border-sky-200/80 rounded-2xl">
                 <div>
-                  <h4 className="font-bold text-[#0D3B8E] text-xs">
+                  <h4 className="font-bold text-sky-900 text-xs">
                     Catálogo de Materiais & Produtos da Turma: {selectedTurma?.serie}
                   </h4>
                   <p className="text-[11px] text-slate-600">
@@ -1726,9 +1820,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onClick={() => {
                       setShowAddItemModal(true);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-[#0D3B8E] hover:bg-[#09265E] text-white font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#FFC700]" />
+                    <Plus className="w-3.5 h-3.5 text-sky-100" />
                     <span>+ Material Obrigatório</span>
                   </button>
 
@@ -1738,9 +1832,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       setExtraImagePreview(null);
                       setShowAddExtraModal(true);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] font-black rounded-xl shadow-xs border-2 border-[#FFC700] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-xl shadow-xs border border-amber-300 transition-colors cursor-pointer"
                   >
-                    <Upload className="w-3.5 h-3.5 text-[#0D3B8E]" />
+                    <Upload className="w-3.5 h-3.5 text-amber-800" />
                     <span>+ Produto Extra com Imagem (Host Local)</span>
                   </button>
                 </div>
@@ -1750,11 +1844,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#0D3B8E]" />
+                    <Package className="w-4 h-4 text-sky-700" />
                     <span>Materiais Obrigatórios no Kit Fechado ({activeKit.itens_json.length} itens)</span>
                   </h4>
                   <span className="text-[11px] text-slate-500">
-                    Itens que compõem o kit selado na Papelaria Globo
+                    Itens que compõem o kit selado na KitEscolar
                   </span>
                 </div>
 
@@ -1792,14 +1886,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="font-mono bg-blue-50 text-[#0D3B8E] px-2.5 py-1 rounded-lg font-bold text-xs border border-blue-100">
+                          <span className="font-mono bg-sky-50 text-sky-700 px-2.5 py-1 rounded-lg font-bold text-xs border border-sky-100">
                             {it.quantidade} {it.unidade}
                           </span>
 
                           <button
                             type="button"
                             onClick={() => handleOpenEditItem(it)}
-                            className="p-1.5 text-slate-400 hover:text-[#0D3B8E] hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer"
                             title="Editar material"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -1817,7 +1911,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 showToast('Material Removido', `Item excluído da lista obrigatória.`, 'info');
                               }
                             }}
-                            className="p-1.5 text-slate-400 hover:text-[#D92323] hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                             title="Remover material"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1834,7 +1928,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4 text-[#D92323]" />
+                      <ImageIcon className="w-4 h-4 text-sky-600" />
                       <span>Produtos Extras Disponíveis para Venda ({activeKit.itens_extras_json?.length || 0})</span>
                     </h4>
                     <p className="text-[11px] text-slate-500">
@@ -1848,7 +1942,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       setExtraImagePreview(null);
                       setShowAddExtraModal(true);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] font-black rounded-xl text-xs cursor-pointer shadow-xs"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold rounded-xl text-xs cursor-pointer shadow-xs"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Adicionar Produto</span>
@@ -1861,7 +1955,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAddExtraModal(true)}
-                      className="px-4 py-2 bg-[#0D3B8E] text-white font-bold rounded-xl text-xs cursor-pointer"
+                      className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs cursor-pointer"
                     >
                       Cadastrar Primeiro Produto com Imagem
                     </button>
@@ -1871,7 +1965,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     {activeKit.itens_extras_json.map((extra) => (
                       <div
                         key={extra.id}
-                        className="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#FFC700] transition-all flex flex-col justify-between shadow-xs"
+                        className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-sky-300 transition-all flex flex-col justify-between shadow-xs"
                       >
                         <div>
                           {extra.foto_url ? (
@@ -1894,7 +1988,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                           <div className="flex items-start justify-between gap-2 mt-1">
                             <strong className="text-slate-900 block text-xs leading-tight">{extra.nome}</strong>
-                            <span className="font-mono font-black text-[#D92323] whitespace-nowrap">
+                            <span className="font-mono font-black text-sky-700 whitespace-nowrap">
                               {formatCurrency(extra.preco)}
                             </span>
                           </div>
@@ -1923,7 +2017,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             <button
                               type="button"
                               onClick={() => handleOpenEditExtra(extra)}
-                              className="p-1.5 text-slate-400 hover:text-[#0D3B8E] hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-slate-400 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer"
                               title="Editar produto extra"
                             >
                               <Edit3 className="w-4 h-4" />
@@ -1941,7 +2035,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   showToast('Produto Excluído', `${extra.nome} foi removido do catálogo.`, 'info');
                                 }
                               }}
-                              className="p-1.5 text-slate-400 hover:text-[#D92323] hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                               title="Excluir produto extra"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1955,8 +2049,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
             </div>
           ) : (
-            <div className="p-10 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-[#0D3B8E]/25 space-y-3">
-              <div className="w-12 h-12 bg-blue-100 text-[#0D3B8E] rounded-2xl flex items-center justify-center mx-auto">
+            <div className="p-10 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-sky-200 space-y-3">
+              <div className="w-12 h-12 bg-sky-100 text-sky-700 rounded-2xl flex items-center justify-center mx-auto">
                 <Package className="w-6 h-6" />
               </div>
               <h4 className="text-base font-bold text-slate-900">
@@ -2007,7 +2101,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onSaveKit(newKit);
                   showToast('Kit Inicializado!', `Kit oficial criado para ${selectedTurma.serie}.`, 'success');
                 }}
-                className="px-5 py-2.5 bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] font-black rounded-xl text-xs shadow-md border-2 border-[#FFC700] cursor-pointer"
+                className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs shadow-sm cursor-pointer"
               >
                 + Criar Kit Oficial para esta Turma
               </button>
@@ -2016,7 +2110,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           {/* Modal: Inclusão de Novo Produto / Item Extra com Upload de Imagem */}
           {showAddExtraModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -2026,7 +2120,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     id: `ext-${Date.now().toString(36)}`,
                     nome: extraNome.trim(),
                     preco: parseFloat(extraPreco) || 0,
-                    descricao: extraDescricao.trim() || 'Item adicional comercializado pela Papelaria Globo',
+                    descricao: extraDescricao.trim() || 'Item adicional comercializado pela KitEscolar',
                     categoria: extraCategoria,
                     foto_url: extraImagePreview || undefined,
                   };
@@ -2044,16 +2138,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   setExtraDescricao('');
                   setExtraImagePreview(null);
                 }}
-                className="bg-white p-6 rounded-3xl max-w-lg w-full space-y-4 shadow-2xl border-2 border-[#0D3B8E]/20 text-xs max-h-[90vh] overflow-y-auto"
+                className="bg-white p-6 rounded-3xl max-w-lg w-full space-y-4 shadow-xl border border-sky-200/80 text-xs max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-[#FFC700] text-[#0D3B8E] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
                       <Upload className="w-4 h-4" />
                     </div>
                     <div>
                       <h4 className="text-sm font-black text-slate-900">Novo Produto / Item Extra com Imagem</h4>
-                      <p className="text-[11px] text-slate-500">Cadastrar no catálogo local da Papelaria Globo</p>
+                      <p className="text-[11px] text-slate-500">Cadastrar no catálogo local da KitEscolar</p>
                     </div>
                   </div>
                   <button
@@ -2075,7 +2169,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Ex: Mochila com Rodinhas e Alça Acolchoada"
                     value={extraNome}
                     onChange={(e) => setExtraNome(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -2091,7 +2185,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       placeholder="0.00"
                       value={extraPreco}
                       onChange={(e) => setExtraPreco(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-mono font-bold focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-mono font-bold focus:border-sky-400 focus:outline-none"
                     />
                   </div>
 
@@ -2102,7 +2196,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <select
                       value={extraCategoria}
                       onChange={(e) => setExtraCategoria(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold bg-white focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold bg-white focus:border-sky-400 focus:outline-none"
                     >
                       <option value="mochilas_estojos">Mochilas & Estojos</option>
                       <option value="escrita_premium">Escrita Premium</option>
@@ -2121,20 +2215,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Detalhes sobre o material, compartimentos, marca e garantia..."
                     value={extraDescricao}
                     onChange={(e) => setExtraDescricao(e.target.value)}
-                    className="w-full px-3.5 py-2 border-2 border-slate-200 rounded-xl font-medium focus:border-[#0D3B8E] focus:outline-none resize-none"
+                    className="w-full px-3.5 py-2 border-slate-200 rounded-xl font-medium focus:border-sky-400 focus:outline-none resize-none"
                   />
                 </div>
 
                 {/* Espaço para Imagem via Host Local / Upload FileReader */}
-                <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border-2 border-dashed border-[#0D3B8E]/30">
-                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#0D3B8E]">
-                    <ImageIcon className="w-4 h-4 text-[#D92323]" />
+                <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border-2 border-dashed border-sky-200">
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-sky-800">
+                    <ImageIcon className="w-4 h-4 text-sky-600" />
                     <span>Upload da Imagem do Produto (Host Local / Arquivo):</span>
                   </label>
 
                   {extraImagePreview ? (
                     <div className="space-y-2">
-                      <div className="relative w-full h-36 rounded-xl overflow-hidden border-2 border-[#0D3B8E] bg-white">
+                      <div className="relative w-full h-36 rounded-xl overflow-hidden border border-sky-300 bg-white">
                         <img
                           src={extraImagePreview}
                           alt="Pré-visualização do produto"
@@ -2143,7 +2237,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => setExtraImagePreview(null)}
-                          className="absolute top-2 right-2 bg-[#D92323] text-white p-1 rounded-lg shadow-md hover:bg-rose-700 cursor-pointer"
+                          className="absolute top-2 right-2 bg-rose-600 text-white p-1 rounded-lg shadow-md hover:bg-rose-700 cursor-pointer"
                           title="Remover imagem"
                         >
                           <X className="w-4 h-4" />
@@ -2155,8 +2249,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </div>
                   ) : (
                     <div className="text-center py-4 px-2">
-                      <Upload className="w-8 h-8 text-[#0D3B8E] mx-auto mb-2 opacity-70" />
-                      <label className="inline-block px-4 py-2 bg-white text-[#0D3B8E] border-2 border-[#0D3B8E] font-bold rounded-xl cursor-pointer hover:bg-blue-50 transition-colors shadow-xs">
+                      <Upload className="w-8 h-8 text-sky-600 mx-auto mb-2 opacity-70" />
+                      <label className="inline-block px-4 py-2 bg-white text-sky-700 border border-sky-300 font-bold rounded-xl cursor-pointer hover:bg-sky-50 transition-colors shadow-xs">
                         <span>Escolher Arquivo do Computador</span>
                         <input
                           type="file"
@@ -2182,7 +2276,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#0D3B8E] hover:bg-[#09265E] text-white font-black rounded-xl shadow-md border-2 border-[#FFC700] cursor-pointer"
+                    className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-sm cursor-pointer"
                   >
                     Salvar Produto Extra
                   </button>
@@ -2223,11 +2317,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   setItemMarca('');
                   setItemImagePreview(null);
                 }}
-                className="bg-white p-6 rounded-3xl max-w-lg w-full space-y-4 shadow-2xl border-2 border-[#0D3B8E]/20 text-xs max-h-[90vh] overflow-y-auto"
+                className="bg-white p-6 rounded-3xl max-w-lg w-full space-y-4 shadow-xl border border-sky-200/80 text-xs max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-[#0D3B8E] text-[#FFC700] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
                       <Plus className="w-4 h-4" />
                     </div>
                     <div>
@@ -2254,7 +2348,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Ex: Tesoura Sem Ponta Mundial"
                     value={itemNome}
                     onChange={(e) => setItemNome(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -2269,7 +2363,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       required
                       value={itemQuantidade}
                       onChange={(e) => setItemQuantidade(parseInt(e.target.value) || 1)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-mono font-bold focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-mono font-bold focus:border-sky-400 focus:outline-none"
                     />
                   </div>
 
@@ -2280,7 +2374,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <select
                       value={itemUnidade}
                       onChange={(e) => setItemUnidade(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold bg-white focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold bg-white focus:border-sky-400 focus:outline-none"
                     >
                       <option value="unid">Unidade (unid)</option>
                       <option value="cx">Caixa (cx)</option>
@@ -2301,7 +2395,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       placeholder="Ex: Faber-Castell, Acrilex"
                       value={itemMarca}
                       onChange={(e) => setItemMarca(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                     />
                   </div>
 
@@ -2312,7 +2406,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <select
                       value={itemCategoria}
                       onChange={(e) => setItemCategoria(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold bg-white focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold bg-white focus:border-sky-400 focus:outline-none"
                     >
                       <option value="caderno">Caderno / Papelaria</option>
                       <option value="escrita">Escrita & Correção</option>
@@ -2338,7 +2432,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => setItemImagePreview(null)}
-                        className="text-[11px] text-[#D92323] font-bold hover:underline cursor-pointer"
+                        className="text-[11px] text-rose-600 font-bold hover:underline cursor-pointer"
                       >
                         Remover Foto
                       </button>
@@ -2367,7 +2461,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#0D3B8E] hover:bg-[#09265E] text-white font-black rounded-xl shadow-md border-2 border-[#FFC700] cursor-pointer"
+                    className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-sm cursor-pointer"
                   >
                     Salvar Material
                   </button>
@@ -2381,11 +2475,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
               <form
                 onSubmit={handleSaveEditExtra}
-                className="bg-white p-6 rounded-3xl max-w-lg w-full space-y-4 shadow-2xl border-2 border-[#0D3B8E]/20 text-xs max-h-[90vh] overflow-y-auto"
+                className="bg-white p-6 rounded-3xl max-w-lg w-full space-y-4 shadow-xl border border-sky-200/80 text-xs max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-[#0D3B8E] text-[#FFC700] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
                       <Edit3 className="w-4 h-4" />
                     </div>
                     <div>
@@ -2414,7 +2508,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     required
                     value={editExtraNome}
                     onChange={(e) => setEditExtraNome(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -2429,7 +2523,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       required
                       value={editExtraPreco}
                       onChange={(e) => setEditExtraPreco(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-mono font-bold focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-mono font-bold focus:border-sky-400 focus:outline-none"
                     />
                   </div>
 
@@ -2440,7 +2534,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <select
                       value={editExtraCategoria}
                       onChange={(e) => setEditExtraCategoria(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold bg-white focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold bg-white focus:border-sky-400 focus:outline-none"
                     >
                       <option value="mochilas_estojos">Mochilas & Estojos</option>
                       <option value="escrita_premium">Escrita Premium</option>
@@ -2458,20 +2552,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     rows={2}
                     value={editExtraDescricao}
                     onChange={(e) => setEditExtraDescricao(e.target.value)}
-                    className="w-full px-3.5 py-2 border-2 border-slate-200 rounded-xl font-medium focus:border-[#0D3B8E] focus:outline-none resize-none"
+                    className="w-full px-3.5 py-2 border-slate-200 rounded-xl font-medium focus:border-sky-400 focus:outline-none resize-none"
                   />
                 </div>
 
                 {/* Espaço para Imagem via Host Local / Upload FileReader */}
-                <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border-2 border-dashed border-[#0D3B8E]/30">
-                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#0D3B8E]">
-                    <ImageIcon className="w-4 h-4 text-[#D92323]" />
+                <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border-2 border-dashed border-sky-200">
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-sky-800">
+                    <ImageIcon className="w-4 h-4 text-sky-600" />
                     <span>Upload da Imagem do Produto (Host Local / Arquivo):</span>
                   </label>
 
                   {editExtraImagePreview ? (
                     <div className="space-y-2">
-                      <div className="relative w-full h-36 rounded-xl overflow-hidden border-2 border-[#0D3B8E] bg-white">
+                      <div className="relative w-full h-36 rounded-xl overflow-hidden border border-sky-300 bg-white">
                         <img
                           src={editExtraImagePreview}
                           alt="Pré-visualização do produto"
@@ -2480,7 +2574,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => setEditExtraImagePreview(null)}
-                          className="absolute top-2 right-2 bg-[#D92323] text-white p-1 rounded-lg shadow-md hover:bg-rose-700 cursor-pointer"
+                          className="absolute top-2 right-2 bg-rose-600 text-white p-1 rounded-lg shadow-md hover:bg-rose-700 cursor-pointer"
                           title="Remover imagem"
                         >
                           <X className="w-4 h-4" />
@@ -2492,8 +2586,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </div>
                   ) : (
                     <div className="text-center py-4 px-2">
-                      <Upload className="w-8 h-8 text-[#0D3B8E] mx-auto mb-2 opacity-70" />
-                      <label className="inline-block px-4 py-2 bg-white text-[#0D3B8E] border-2 border-[#0D3B8E] font-bold rounded-xl cursor-pointer hover:bg-blue-50 transition-colors shadow-xs">
+                      <Upload className="w-8 h-8 text-sky-600 mx-auto mb-2 opacity-70" />
+                      <label className="inline-block px-4 py-2 bg-white text-sky-700 border border-sky-300 font-bold rounded-xl cursor-pointer hover:bg-sky-50 transition-colors shadow-xs">
                         <span>Escolher Nova Imagem Local</span>
                         <input
                           type="file"
@@ -2522,7 +2616,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#0D3B8E] hover:bg-[#09265E] text-white font-black rounded-xl shadow-md border-2 border-[#FFC700] cursor-pointer"
+                    className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-sm cursor-pointer"
                   >
                     Salvar Alterações
                   </button>
@@ -2536,11 +2630,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
               <form
                 onSubmit={handleSaveEditItem}
-                className="bg-white p-6 rounded-3xl max-w-lg w-full space-y-4 shadow-2xl border-2 border-[#0D3B8E]/20 text-xs max-h-[90vh] overflow-y-auto"
+                className="bg-white p-6 rounded-3xl max-w-lg w-full space-y-4 shadow-xl border border-sky-200/80 text-xs max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-[#0D3B8E] text-[#FFC700] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
                       <Edit3 className="w-4 h-4" />
                     </div>
                     <div>
@@ -2569,7 +2663,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     required
                     value={editItemNome}
                     onChange={(e) => setEditItemNome(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -2584,7 +2678,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       required
                       value={editItemQuantidade}
                       onChange={(e) => setEditItemQuantidade(parseInt(e.target.value) || 1)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-mono font-bold focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-mono font-bold focus:border-sky-400 focus:outline-none"
                     />
                   </div>
 
@@ -2595,7 +2689,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <select
                       value={editItemUnidade}
                       onChange={(e) => setEditItemUnidade(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold bg-white focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold bg-white focus:border-sky-400 focus:outline-none"
                     >
                       <option value="unid">Unidade (unid)</option>
                       <option value="cx">Caixa (cx)</option>
@@ -2616,7 +2710,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       placeholder="Ex: Faber-Castell, Acrilex"
                       value={editItemMarca}
                       onChange={(e) => setEditItemMarca(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold focus:border-sky-400 focus:outline-none"
                     />
                   </div>
 
@@ -2627,7 +2721,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <select
                       value={editItemCategoria}
                       onChange={(e) => setEditItemCategoria(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 border-2 border-slate-200 rounded-xl font-semibold bg-white focus:border-[#0D3B8E] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border-slate-200 rounded-xl font-semibold bg-white focus:border-sky-400 focus:outline-none"
                     >
                       <option value="caderno">Caderno / Papelaria</option>
                       <option value="escrita">Escrita & Correção</option>
@@ -2653,7 +2747,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => setEditItemImagePreview(null)}
-                        className="text-[11px] text-[#D92323] font-bold hover:underline cursor-pointer"
+                        className="text-[11px] text-rose-600 font-bold hover:underline cursor-pointer"
                       >
                         Remover Foto
                       </button>
@@ -2685,7 +2779,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#0D3B8E] hover:bg-[#09265E] text-white font-black rounded-xl shadow-md border-2 border-[#FFC700] cursor-pointer"
+                    className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-sm cursor-pointer"
                   >
                     Salvar Alterações
                   </button>
@@ -2722,13 +2816,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Tab 6: Supabase & RLS */}
       {activeTab === 'supabase' && (
         <div className="p-5 space-y-4 text-xs">
-          <div className="bg-blue-50 border border-blue-200 p-4 rounded-2xl text-blue-950 space-y-2">
-            <div className="flex items-center gap-2 font-bold text-sm text-[#0D3B8E]">
+          <div className="bg-sky-50 border border-sky-200 p-4 rounded-2xl text-sky-950 space-y-2">
+            <div className="flex items-center gap-2 font-bold text-sm text-sky-800">
               <Database className="w-4 h-4" />
               <span>Arquitetura de Banco de Dados Supabase (DDL, RLS & Edge Function)</span>
             </div>
-            <p className="text-xs text-blue-900 leading-relaxed">
-              Conforme as especificações solicitadas, o schema completo com as tabelas <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">escolas</code>, <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">turmas</code>, <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">kits</code>, <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">vendedores</code> e <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">pedidos</code>, sequência automática <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">numero_pedido_seq</code>, políticas RLS e a Edge Function de despacho WhatsApp para <strong className="font-mono">6892827744</strong> foram criadas nos arquivos <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">supabase/schema.sql</code> e <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">supabase/functions/send-order-pdf/index.ts</code>.
+            <p className="text-xs text-sky-900 leading-relaxed">
+              Conforme as especificações solicitadas, o schema completo com as tabelas <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">escolas</code>, <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">turmas</code>, <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">kits</code>, <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">vendedores</code> e <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">pedidos</code>, sequência automática <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">numero_pedido_seq</code>, políticas RLS e a Edge Function de despacho WhatsApp para <strong className="font-mono">(68) 99282-7744</strong> foram criadas nos arquivos <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">supabase/schema.sql</code> e <code className="bg-white px-1.5 py-0.5 rounded font-mono text-[11px]">supabase/functions/send-order-pdf/index.ts</code>.
             </p>
           </div>
 
@@ -2744,8 +2838,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <p className="text-slate-300">✓ SELECT aberto para leitura pública de escolas, turmas, kits e vendedores</p>
             <p className="text-slate-300">✓ INSERT aberto para finalização de novos pedidos por clientes</p>
             <p className="text-slate-300">✓ UPDATE restrito a administradores (public.is_admin())</p>
-            <p className="text-blue-400 font-bold mt-2">-- Edge Function WhatsApp (6892827744):</p>
-            <p className="text-slate-300">✓ supabase/functions/send-order-pdf/index.ts pronto para deploy</p>
+            <p className="text-sky-400 font-bold mt-2">-- Edge Functions WhatsApp ((68) 99282-7744):</p>
+            <p className="text-slate-300">✓ supabase/functions/enviar-pedido-whatsapp/index.ts (webhook de status e generateWhatsAppMessage)</p>
+            <p className="text-slate-300">✓ supabase/functions/send-order-pdf/index.ts (geração de PDF e resumo)</p>
           </div>
         </div>
       )}

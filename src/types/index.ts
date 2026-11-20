@@ -166,3 +166,17 @@ export interface Pedido {
   finalizado_at?: string;
   whatsapp_notificado?: boolean;
 }
+
+export interface StoreLocationSettings {
+  storeName: string;
+  address: string;
+  reference: string;
+  cityState: string;
+  hours: string;
+  whatsappNumber: string; // digits only with DDI, e.g. 5568992827744
+  whatsappFormatted: string; // e.g. (68) 99282-7744
+  lat: number;
+  lng: number;
+  placeName?: string;
+  updatedAt: string;
+}

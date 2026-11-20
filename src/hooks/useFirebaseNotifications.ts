@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { requestFCMToken, triggerPushNotification } from '../lib/firebase';
+import { getStoreSettings } from '../services/storage';
 
 export interface UseFirebaseNotificationsReturn {
   fcmToken: string | null;
@@ -40,7 +41,7 @@ export function useFirebaseNotifications(): UseFirebaseNotificationsReturn {
 
   const sendLocalTestNotification = useCallback(
     (
-      title = 'Papelaria Globo - kitGlobo 2027',
+      title = 'KitEscolar 2027',
       body = 'Notificação Push FCM ativada com sucesso! Você receberá alertas do seu pedido.'
     ) => {
       triggerPushNotification(title, body);
@@ -50,16 +51,17 @@ export function useFirebaseNotifications(): UseFirebaseNotificationsReturn {
 
   const notifyOrderStatusChange = useCallback(
     (numeroPedido: number, status: string, alunoNome?: string) => {
+      const storeSettings = getStoreSettings();
       if (status === 'pronto_retirada') {
         const title = `📦 Pedido #${numeroPedido} PRONTO PARA RETIRADA!`;
         const body = alunoNome
-          ? `O kit do aluno(a) ${alunoNome} está lacrado e pronto para retirada no Balcão Centro (Av. Brasil, 452).`
-          : `Seu kit escolar está lacrado e disponível para retirada na Papelaria Globo Centro.`;
+          ? `O kit do aluno(a) ${alunoNome} está lacrado e pronto para retirada em: ${storeSettings.address}.`
+          : `Seu kit escolar está lacrado e disponível para retirada no ponto KitEscolar.`;
         triggerPushNotification(title, body);
       } else if (status === 'finalizado') {
         triggerPushNotification(
           `✅ Pedido #${numeroPedido} Finalizado!`,
-          'Agradecemos a preferência! Desejamos um excelente Ano Letivo 2027.'
+          'Agradecemos a preferência pelo KitEscolar! Desejamos um excelente Ano Letivo 2027.'
         );
       }
     },

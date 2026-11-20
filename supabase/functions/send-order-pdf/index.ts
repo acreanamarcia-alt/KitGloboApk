@@ -1,9 +1,9 @@
 // Supabase Edge Function: send-order-pdf
-// Dispara mensagem no WhatsApp 6892827744 e gera resumo em PDF do pedido quando o status é atualizado para "finalizado"
+// Dispara mensagem no WhatsApp (68) 99282-7744 e gera resumo em PDF do pedido quando o status é atualizado para "finalizado"
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 
-const WHATSAPP_TARGET = '556892827744';
+const WHATSAPP_TARGET = '5568992827744';
 
 interface PedidoPayload {
   id: string;
@@ -50,7 +50,7 @@ serve(async (req: Request) => {
       ?.map((i) => `• ${i.quantidade}x ${i.nome}`)
       ?.join('\n') || '';
 
-    const mensagemWhatsApp = `*PAPELARIA GLOBO - kitGlobo 2027*\n` +
+    const mensagemWhatsApp = `*KITESCOLAR 2027*\n` +
       `PEDIDO FINALIZADO #${record.numero_pedido}\n\n` +
       `👤 Cliente: ${record.cliente_nome} (${record.cliente_telefone})\n` +
       `🎒 Aluno: ${record.aluno_nome}\n` +
@@ -59,7 +59,8 @@ serve(async (req: Request) => {
       `📦 Itens do Kit:\n${resumoItens}\n\n` +
       `💰 Total: R$ ${record.total.toFixed(2)}\n` +
       `📅 Retirada Agendada: ${record.data_retirada} às ${record.hora_retirada}\n` +
-      `📍 Papelaria Globo - Av. Brasil, 452 - Centro, Rio Branco - AC`;
+      `📍 Local de Retirada: KitEscolar — Rio Branco - AC\n` +
+      `💬 WhatsApp: (68) 99282-7744`;
 
     const whatsappUrl = `https://api.whatsapp.com/send?phone=${WHATSAPP_TARGET}&text=${encodeURIComponent(mensagemWhatsApp)}`;
 

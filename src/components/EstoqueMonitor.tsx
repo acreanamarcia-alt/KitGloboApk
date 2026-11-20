@@ -151,15 +151,15 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
       let y = 15;
 
       // Banner Header
-      doc.setFillColor(13, 59, 142); // #0D3B8E
+      doc.setFillColor(59, 130, 246); // soft blue #3B82F6
       doc.rect(0, 0, pageWidth, 28, 'F');
 
-      doc.setTextColor(255, 199, 0); // #FFC700
+      doc.setTextColor(255, 255, 255);
       doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
-      doc.text('PAPELARIA GLOBO - kitGlobo 2027', 14, 12);
+      doc.text('KITESCOLAR 2027', 14, 12);
 
-      doc.setTextColor(255, 255, 255);
+      doc.setTextColor(239, 246, 255);
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.text(
@@ -173,11 +173,11 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
 
       // Alertas Críticos no topo do PDF
       if (turmasCriticas.length > 0) {
-        doc.setFillColor(254, 242, 242); // rose-50
-        doc.setDrawColor(217, 35, 35); // #D92323
+        doc.setFillColor(255, 241, 242); // rose-50
+        doc.setDrawColor(244, 63, 94); // rose-500
         doc.roundedRect(14, y, pageWidth - 28, 16, 2, 2, 'FD');
 
-        doc.setTextColor(217, 35, 35);
+        doc.setTextColor(190, 18, 60); // rose-700
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
         doc.text(
@@ -188,7 +188,7 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
         doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
         doc.text(
-          'Recomenda-se acionar o setor de compras da Papelaria Globo para reposição urgente de kits fechados.',
+          'Recomenda-se acionar o setor de compras do KitEscolar para reposição urgente de kits fechados.',
           18,
           y + 12
         );
@@ -204,9 +204,9 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
         }
 
         // Cabeçalho da Escola (Categoria)
-        doc.setFillColor(241, 245, 249);
+        doc.setFillColor(239, 246, 255);
         doc.rect(14, y, pageWidth - 28, 8, 'F');
-        doc.setTextColor(13, 59, 142);
+        doc.setTextColor(37, 99, 235);
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
         doc.text(`Escola: ${grupo.escolaNome} (${grupo.escolaBairro})`, 16, y + 5.5);
@@ -238,7 +238,7 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
 
           doc.setFontSize(8);
           if (t.isCritico80Pct) {
-            doc.setTextColor(217, 35, 35); // Vermelho de Alerta
+            doc.setTextColor(225, 29, 72);
             doc.setFont('helvetica', 'bold');
           } else {
             doc.setTextColor(30, 41, 59);
@@ -263,7 +263,7 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
 
       // Rodapé oficial
       doc.save(
-        `relatorio_estoque_kitglobo_2027_${new Date().toISOString().slice(0, 10)}.pdf`
+        `relatorio_estoque_kitescolar_2027_${new Date().toISOString().slice(0, 10)}.pdf`
       );
     } catch (e) {
       console.error('Erro ao gerar PDF de estoque:', e);
@@ -277,14 +277,14 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
 
   return (
     <div
-      className={`rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden ${className}`}
+      className={`rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden ${className}`}
     >
       <div className="p-5 sm:p-6 space-y-6">
         {/* Header do Módulo */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1 bg-[#D92323] text-white text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+              <span className="inline-flex items-center gap-1 bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-rose-200 dark:border-rose-800">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 Monitoramento de Estoque & Demanda 2027
               </span>
@@ -292,11 +292,11 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
                 Alerta de Ruptura (Gatilho: &gt;= 80%)
               </span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-black text-[#0D3B8E] dark:text-amber-400 tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-black text-sky-800 dark:text-sky-300 tracking-tight">
               Estoque de Kits Escolares por Turma & Colégio
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Controle de kits disponíveis e alertas vermelhos em tempo real para turmas com volume de vendas superior a 80%.
+              Controle de kits disponíveis e alertas em tempo real para turmas com volume de vendas superior a 80%.
             </p>
           </div>
 
@@ -304,15 +304,15 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
           <div className="flex items-center gap-2 flex-wrap no-print">
             <button
               onClick={handleExportPDF}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#D92323] hover:bg-[#B91C1C] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer active:scale-95"
             >
-              <Download className="w-4 h-4 text-[#FFC700]" />
+              <Download className="w-4 h-4" />
               <span>Gerar Relatório em .PDF</span>
             </button>
 
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold transition-colors cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Imprimir</span>
@@ -321,19 +321,19 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
         </div>
 
         {/* ========================================================= */}
-        {/* BANNER DE ALERTA VERMELHO (SE QUANTIDADE >= 80%) */}
+        {/* BANNER DE ALERTA (SE QUANTIDADE >= 80%) */}
         {/* ========================================================= */}
         {turmasCriticas.length > 0 && (
-          <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border-2 border-[#D92323] shadow-md flex items-start gap-3.5 animate-pulse">
-            <div className="w-10 h-10 rounded-xl bg-[#D92323] text-white flex items-center justify-center shrink-0 shadow-xs">
-              <AlertTriangle className="w-6 h-6 stroke-[2.5]" />
+          <div className="p-4 rounded-2xl bg-rose-50/80 dark:bg-rose-950/60 border border-rose-300 shadow-sm flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 border border-rose-200">
+              <AlertTriangle className="w-6 h-6 stroke-[2.2]" />
             </div>
             <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span className="bg-[#D92323] text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">
                   Alerta Crítico de Estoque
                 </span>
-                <span className="font-bold text-xs text-[#D92323] dark:text-rose-300">
+                <span className="font-bold text-xs text-rose-700 dark:text-rose-300">
                   {turmasCriticas.length} turma(s) atingiram ou superaram 80% das vendas planejadas!
                 </span>
               </div>
@@ -344,10 +344,10 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
                 {turmasCriticas.map((tc) => (
                   <span
                     key={tc.turmaId}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-700 text-[#D92323] dark:text-rose-300 shadow-2xs"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-700 text-rose-700 dark:text-rose-300 shadow-2xs"
                   >
                     <span>{tc.escolaNome} · {tc.turmaSerie}</span>
-                    <strong className="text-black dark:text-white font-mono">({tc.percentualVendido}% vendido)</strong>
+                    <strong className="text-slate-900 dark:text-white font-mono">({tc.percentualVendido}% vendido)</strong>
                   </span>
                 ))}
               </div>
@@ -366,7 +366,7 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
               placeholder="Buscar por colégio ou série..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:border-[#0D3B8E] dark:text-white font-medium"
+              className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-sky-400 dark:text-white font-medium"
             />
           </div>
 
@@ -375,7 +375,7 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
             <select
               value={filtroEscola}
               onChange={(e) => setFiltroEscola(e.target.value)}
-              className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-slate-900 dark:text-white text-xs"
+              className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-slate-900 dark:text-white text-xs"
             >
               <option value="todas">Todas as Escolas</option>
               {escolas.map((esc) => (
@@ -389,8 +389,8 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
               onClick={() => setApenasCriticos((prev) => !prev)}
               className={`px-3 py-1.5 rounded-xl font-bold border transition-colors cursor-pointer flex items-center gap-1.5 ${
                 apenasCriticos
-                  ? 'bg-[#D92323] text-white border-[#D92323]'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100'
+                  ? 'bg-rose-600 text-white border-rose-600'
+                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
@@ -411,18 +411,18 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
             relatorioAgrupado.map((grupo) => (
               <div
                 key={grupo.escolaNome}
-                className="border-2 border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-slate-850 shadow-xs"
+                className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-slate-850 shadow-2xs"
               >
                 {/* Cabeçalho da Categoria: Escola */}
-                <div className="bg-[#0D3B8E] text-white px-5 py-3 flex items-center justify-between border-b-2 border-[#FFC700]">
+                <div className="bg-sky-50 dark:bg-slate-800 text-sky-900 dark:text-white px-5 py-3 flex items-center justify-between border-b border-sky-200 dark:border-slate-700">
                   <div className="flex items-center gap-2">
-                    <School className="w-4 h-4 text-[#FFC700]" />
-                    <span className="font-black text-sm uppercase tracking-wide">
+                    <School className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <span className="font-extrabold text-sm uppercase tracking-wide">
                       Categoria: {grupo.escolaNome}
                     </span>
-                    <span className="text-[11px] text-blue-200">({grupo.escolaBairro})</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">({grupo.escolaBairro})</span>
                   </div>
-                  <span className="text-[11px] font-bold bg-white/10 px-2.5 py-0.5 rounded-full">
+                  <span className="text-[11px] font-bold bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-200 px-2.5 py-0.5 rounded-full border border-sky-200 dark:border-slate-600">
                     {grupo.turmas.length} turmas monitoradas
                   </span>
                 </div>
@@ -431,7 +431,7 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
+                      <tr className="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
                         <th className="p-3">Subcategoria (Série / Turma)</th>
                         <th className="p-3">Turno</th>
                         <th className="p-3 text-right">Preço Kit</th>
@@ -459,10 +459,10 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
                               <div className="flex items-center gap-2">
                                 <GraduationCap
                                   className={`w-4 h-4 ${
-                                    isRedAlert ? 'text-[#D92323]' : 'text-[#0D3B8E] dark:text-blue-400'
+                                    isRedAlert ? 'text-rose-600' : 'text-sky-600 dark:text-sky-400'
                                   }`}
                                 />
-                                <span className={isRedAlert ? 'text-[#D92323] dark:text-rose-300 font-bold' : ''}>
+                                <span className={isRedAlert ? 'text-rose-700 dark:text-rose-300 font-bold' : ''}>
                                   {item.turmaSerie}
                                 </span>
                               </div>
@@ -503,10 +503,10 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
                                   <div
                                     className={`h-full rounded-full transition-all duration-500 ${
                                       isRedAlert
-                                        ? 'bg-[#D92323]'
+                                        ? 'bg-rose-500'
                                         : item.percentualVendido >= 50
-                                        ? 'bg-[#FFC700]'
-                                        : 'bg-[#10B981]'
+                                        ? 'bg-amber-400'
+                                        : 'bg-emerald-500'
                                     }`}
                                     style={{ width: `${item.percentualVendido}%` }}
                                   />
@@ -514,7 +514,7 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
                                 <span
                                   className={`font-mono text-xs font-black min-w-[45px] text-right ${
                                     isRedAlert
-                                      ? 'text-[#D92323] dark:text-rose-400'
+                                      ? 'text-rose-600 dark:text-rose-400'
                                       : 'text-slate-700 dark:text-slate-300'
                                   }`}
                                 >
@@ -523,15 +523,15 @@ export const EstoqueMonitor: React.FC<EstoqueMonitorProps> = ({
                               </div>
                             </td>
 
-                            {/* Badge de Alerta Visual em Vermelho se >= 80% */}
+                            {/* Badge de Alerta Visual */}
                             <td className="p-3 text-center whitespace-nowrap">
                               {isRedAlert ? (
-                                <span className="inline-flex items-center gap-1 bg-[#D92323] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs animate-pulse">
-                                  <AlertTriangle className="w-3 h-3 stroke-[3]" />
+                                <span className="inline-flex items-center gap-1 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-2xs">
+                                  <AlertTriangle className="w-3 h-3 stroke-[2.5]" />
                                   Alerta &gt;= 80%
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
                                   <CheckCircle2 className="w-3 h-3" />
                                   Estoque Normal
                                 </span>

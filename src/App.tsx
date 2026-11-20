@@ -6,8 +6,8 @@ import {
   Pedido,
   Vendedor,
   CartItem,
-  OrderStatus,
   PaymentMethod,
+  StoreLocationSettings,
 } from './types';
 import {
   getEscolas,
@@ -15,6 +15,7 @@ import {
   getKits,
   getVendedores,
   getPedidos,
+  getStoreSettings,
   createPedido,
   updatePedidoStatus,
   saveEscola,
@@ -33,6 +34,7 @@ import { KitModal } from './components/KitModal';
 import { CartDrawer } from './components/CartDrawer';
 import { OrderConfirmationModal } from './components/OrderConfirmationModal';
 import { AdminPanel } from './components/AdminPanel';
+import { PickupLocationMap } from './components/PickupLocationMap';
 import { ToastProvider, useToast } from './components/Toast';
 import { SchoolCardSkeleton } from './components/SkeletonLoaders';
 import {
@@ -41,27 +43,21 @@ import {
   Store,
   ShieldCheck,
   CheckCircle2,
-  Clock,
   CalendarCheck,
   HelpCircle,
-  MapPin,
-  Bell,
   Code2,
   Phone,
-  Package,
   Lock,
-  UserCheck,
   X,
 } from 'lucide-react';
 import { useFirebaseNotifications } from './hooks/useFirebaseNotifications';
 import { auth, signInWithGoogleAdmin, ADMIN_EMAILS } from './lib/firebase';
 
 const HERO_IMAGE = '/src/assets/images/kitglobo_hero_supplies_1793849387218.jpg';
-const STORE_IMAGE = '/src/assets/images/kitglobo_store_pickup_1793849386990.jpg';
 
 function MainApp() {
   const { showToast } = useToast();
-  const { fcmToken, permission, requestPermission, sendLocalTestNotification } =
+  const { fcmToken, permission, requestPermission } =
     useFirebaseNotifications();
 
   // Reactive State from LocalStorage / Supabase service
@@ -70,9 +66,11 @@ function MainApp() {
   const [kits, setKits] = useState<Kit[]>([]);
   const [vendedores, setVendedores] = useState<Vendedor[]>([]);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const [storeSettings, setStoreSettings] = useState<StoreLocationSettings>(() => getStoreSettings());
 
   // UI state
   const [loading, setLoading] = useState<boolean>(true);
+  const [quotaExceeded, setQuotaExceeded] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedEscola, setSelectedEscola] = useState<Escola | null>(null);
   const [isKitModalOpen, setIsKitModalOpen] = useState<boolean>(false);
@@ -91,15 +89,21 @@ function MainApp() {
     setKits(getKits());
     setVendedores(getVendedores());
     setPedidos(getPedidos());
+    setStoreSettings(getStoreSettings());
   }, []);
 
   useEffect(() => {
     syncData();
     const timer = setTimeout(() => setLoading(false), 250);
     const unsubscribe = subscribeToStore(syncData);
+
+    const handleQuotaEvent = () => setQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuotaEvent);
+
     return () => {
       clearTimeout(timer);
       unsubscribe();
+      window.removeEventListener('gmp-quota-exceeded', handleQuotaEvent);
     };
   }, [syncData]);
 
@@ -191,7 +195,7 @@ function MainApp() {
         valor_troco: orderData.valor_troco,
         data_retirada: orderData.data_retirada,
         hora_retirada: orderData.hora_retirada,
-        observacoes: `Atendimento via Papelaria Globo Rio Branco - Vendedor: ${orderData.vendedor_nome}`,
+        observacoes: `Atendimento via KitEscolar Rio Branco - Vendedor: ${orderData.vendedor_nome}`,
       });
 
       setLastCompletedOrder(novoPedido);
@@ -201,7 +205,7 @@ function MainApp() {
 
       showToast(
         'Pedido Concluído com Sucesso!',
-        `Seu pedido #${novoPedido.numero_pedido} já foi registrado no balcão da Papelaria Globo.`,
+        `Seu pedido #${novoPedido.numero_pedido} já foi registrado no KitEscolar.`,
         'success'
       );
     },
@@ -215,7 +219,32 @@ function MainApp() {
   }, [turmas, selectedEscola]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50/70 text-slate-800">
+      {/* Google Maps Quota Exceeded Banner (Case A) */}
+      {quotaExceeded && (
+        <div className="sticky top-0 z-50 bg-amber-50 border-b border-amber-300 px-4 py-2 text-xs text-amber-900 flex items-center justify-between gap-3">
+          <span>
+            O limite gratuito da chave de demonstração do Google Maps foi atingido no momento. As demais funções do KitEscolar seguem ativas normalmente.{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noreferrer"
+              className="underline font-bold text-amber-950"
+            >
+              Saiba mais
+            </a>
+          </span>
+          <button
+            type="button"
+            onClick={() => setQuotaExceeded(false)}
+            className="font-bold text-amber-800 hover:text-amber-950 px-2 py-0.5 rounded cursor-pointer"
+            aria-label="Fechar aviso"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* Brand Header */}
       <Header
         cartCount={cartItems.length}
@@ -251,19 +280,19 @@ function MainApp() {
       {isAdminOpen ? (
         <div className="max-w-6xl mx-auto px-4 w-full py-6 flex-1 animate-fade-in">
           {/* Barra de Retorno à Loja */}
-          <div className="mb-4 flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border-2 border-[#0D3B8E]/15 shadow-xs">
+          <div className="mb-4 flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border border-sky-200 shadow-2xs">
             <div className="flex items-center gap-2 text-xs">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-bold text-[#0D3B8E]">Painel de Controle Papelaria Globo</span>
+              <span className="font-bold text-sky-800">Painel de Controle KitEscolar</span>
               <span className="text-slate-300">|</span>
-              <span className="text-slate-600 font-medium hidden sm:inline">
+              <span className="text-slate-500 font-medium hidden sm:inline">
                 Gestão Financeira, Produtos, Vendedores, Comissões e Escolas (2027)
               </span>
             </div>
 
             <button
               onClick={() => setIsAdminOpen(false)}
-              className="text-xs font-black text-[#0D3B8E] hover:text-[#D92323] flex items-center gap-1 cursor-pointer bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition-colors border border-slate-200"
+              className="text-xs font-bold text-sky-700 hover:text-sky-900 flex items-center gap-1 cursor-pointer bg-sky-50 hover:bg-sky-100 px-3 py-1.5 rounded-xl transition-colors border border-sky-200"
             >
               <span>← Voltar à Loja de Kits</span>
             </button>
@@ -289,322 +318,275 @@ function MainApp() {
         </div>
       ) : (
         <main className="flex-1">
-          {/* Hero Section */}
-          <section className="relative bg-[#0D3B8E] text-white overflow-hidden py-10 sm:py-14 border-b-4 border-[#FFC700]">
-          {/* Subtle background glow */}
-          <div className="absolute inset-0 bg-radial from-blue-700/40 via-transparent to-transparent pointer-events-none" />
+          {/* Soft Pastel Hero Section */}
+          <section className="relative bg-gradient-to-br from-sky-50 via-white to-indigo-50/70 text-slate-800 overflow-hidden py-10 sm:py-14 border-b border-sky-100">
+            <div className="absolute -top-20 -right-20 w-80 h-80 bg-sky-200/30 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-24 -left-16 w-72 h-72 bg-indigo-200/25 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="max-w-6xl mx-auto px-4 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Left Column: Copy & Value Proposition */}
-              <div className="lg:col-span-7 space-y-4">
-                <div className="inline-flex items-center gap-2 bg-[#FFC700] text-[#0D3B8E] text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                  <Sparkles className="w-3.5 h-3.5 text-[#D92323]" />
-                  <span>Volta às Aulas 2027 · Rio Branco - AC</span>
-                </div>
-
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight text-balance">
-                  Compre o <span className="text-[#FFC700] underline decoration-[#D92323] decoration-4">kitGlobo</span> da escola do seu filho sem filas.
-                </h1>
-
-                <p className="text-sm sm:text-base text-blue-100 max-w-xl leading-relaxed">
-                  A <strong>Papelaria Globo</strong> preparou os kits escolares fechados com todos os itens obrigatórios solicitados pelas principais escolas particulares de Rio Branco para o <strong>Ano Letivo 2027</strong>.
-                </p>
-
-                {/* Key Benefits Pill Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-                  <div className="bg-white/10 backdrop-blur-xs p-2.5 rounded-xl border border-white/15 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FFC700] shrink-0" />
-                    <span className="text-xs font-semibold">100% da Lista Oficial</span>
+            <div className="max-w-6xl mx-auto px-4 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left Column: Copy & Value Proposition */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="inline-flex items-center gap-2 bg-sky-100/90 text-sky-800 border border-sky-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-2xs">
+                    <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+                    <span>Volta às Aulas 2027 · Rio Branco - AC</span>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-xs p-2.5 rounded-xl border border-white/15 flex items-center gap-2">
-                    <CalendarCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span className="text-xs font-semibold">Retirada Agendada</span>
-                  </div>
-                  <div className="bg-white/10 backdrop-blur-xs p-2.5 rounded-xl border border-white/15 flex items-center gap-2">
-                    <Store className="w-4 h-4 text-amber-300 shrink-0" />
-                    <span className="text-xs font-semibold">Simulador de Troco</span>
-                  </div>
-                </div>
 
-                {/* Search Bar for Schools */}
-                <div className="pt-2">
-                  <div className="relative max-w-lg">
-                    <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" />
-                    <input
-                      type="text"
-                      placeholder="Busque pelo colégio do seu filho (ex: Meta, Sigma, Batista)..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-11 pr-4 py-3 bg-white text-slate-900 placeholder:text-slate-400 rounded-2xl text-xs sm:text-sm font-semibold shadow-lg focus:outline-none focus:ring-4 focus:ring-[#FFC700]"
-                    />
-                    {searchTerm && (
-                      <button
-                        onClick={() => setSearchTerm('')}
-                        className="absolute right-3.5 top-3.5 text-xs text-slate-400 hover:text-slate-600 font-bold"
-                      >
-                        Limpar
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 leading-tight tracking-tight text-balance">
+                    Compre o{' '}
+                    <span className="text-sky-600 underline decoration-indigo-300 decoration-4 underline-offset-4">
+                      KitEscolar
+                    </span>{' '}
+                    da escola do seu filho sem filas.
+                  </h1>
 
-              {/* Right Column: Hero Visual Asset */}
-              <div className="lg:col-span-5 flex justify-center">
-                <div className="relative w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 group">
-                  <img
-                    src={HERO_IMAGE}
-                    alt="Materiais escolares kitGlobo 2027 Papelaria Globo"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-64 sm:h-80 object-cover transform group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D3B8E] via-transparent to-transparent opacity-80" />
-                  <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <div className="inline-block bg-[#D92323] text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider mb-1">
-                      Embalagem Selada
+                  <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
+                    O <strong className="text-slate-800">KitEscolar</strong> organizou os kits escolares fechados com todos os itens obrigatórios solicitados pelas principais escolas particulares de Rio Branco para o <strong className="text-slate-800">Ano Letivo 2027</strong>.
+                  </p>
+
+                  {/* Key Benefits Strip */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+                    <div className="bg-white/90 p-2.5 rounded-xl border border-sky-100 shadow-2xs flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span className="text-xs font-semibold text-slate-700">100% da Lista Oficial</span>
                     </div>
-                    <h3 className="text-base font-black leading-snug">
-                      Kits Padronizados com as Melhores Marcas
-                    </h3>
-                    <p className="text-[11px] text-blue-200">
-                      Faber-Castell, Tilibra, Acrilex e Chamex com etiquetas personalizadas.
-                    </p>
+                    <div className="bg-white/90 p-2.5 rounded-xl border border-sky-100 shadow-2xs flex items-center gap-2">
+                      <CalendarCheck className="w-4 h-4 text-sky-500 shrink-0" />
+                      <span className="text-xs font-semibold text-slate-700">Retirada Agendada</span>
+                    </div>
+                    <div className="bg-white/90 p-2.5 rounded-xl border border-sky-100 shadow-2xs flex items-center gap-2">
+                      <Store className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <span className="text-xs font-semibold text-slate-700">Simulador de Troco</span>
+                    </div>
+                  </div>
+
+                  {/* Search Bar for Schools */}
+                  <div className="pt-2">
+                    <div className="relative max-w-lg">
+                      <Search className="w-5 h-5 text-sky-500 absolute left-3.5 top-3.5" />
+                      <input
+                        type="text"
+                        placeholder="Busque pelo colégio do seu filho (ex: Meta, Sigma, Batista)..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full pl-11 pr-16 py-3 bg-white text-slate-800 placeholder:text-slate-400 border border-sky-200 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm focus:outline-none focus:ring-4 focus:ring-sky-200 focus:border-sky-400"
+                      />
+                      {searchTerm && (
+                        <button
+                          onClick={() => setSearchTerm('')}
+                          className="absolute right-3.5 top-3.5 text-xs text-slate-400 hover:text-slate-700 font-bold cursor-pointer"
+                        >
+                          Limpar
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column: Hero Visual Asset */}
+                <div className="lg:col-span-5 flex justify-center">
+                  <div className="relative w-full max-w-md rounded-3xl overflow-hidden shadow-xl border-4 border-white group">
+                    <img
+                      src={HERO_IMAGE}
+                      alt="Materiais escolares KitEscolar 2027"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-64 sm:h-80 object-cover transform group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/15 to-transparent" />
+                    <div className="absolute bottom-4 left-4 right-4 text-white">
+                      <div className="inline-block bg-emerald-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-md uppercase tracking-wider mb-1">
+                        Embalagem Selada
+                      </div>
+                      <h3 className="text-base font-extrabold leading-snug">
+                        Kits Padronizados com as Melhores Marcas
+                      </h3>
+                      <p className="text-[11px] text-slate-100">
+                        Faber-Castell, Tilibra, Acrilex e Chamex com etiquetas personalizadas.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Schools Showcase Section */}
-        <section className="py-10 max-w-6xl mx-auto px-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <div className="flex items-center gap-2 text-[#0D3B8E] text-xs font-black uppercase tracking-wider mb-1">
-                <Store className="w-4 h-4 text-[#D92323]" />
-                <span>Vitrine de Colégios de Rio Branco</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Selecione a Escola Particular
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                Clique no colégio para escolher a série e visualizar o kit completo com valores e itens extras.
-              </p>
-            </div>
-
-            <div className="text-xs font-semibold text-slate-500">
-              Mostrando <strong>{filteredEscolas.length}</strong> de {escolas.length} colégios
-            </div>
-          </div>
-
-          {/* School Grid */}
-          {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <SchoolCardSkeleton key={i} />
-              ))}
-            </div>
-          ) : filteredEscolas.length === 0 ? (
-            <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center max-w-md mx-auto space-y-3">
-              <HelpCircle className="w-10 h-10 text-amber-500 mx-auto" />
-              <h3 className="text-base font-bold text-slate-900">Nenhum colégio encontrado</h3>
-              <p className="text-xs text-slate-500">
-                Não encontramos colégios com o termo "{searchTerm}". Você pode cadastrar uma nova escola no Painel Admin ou solicitar via WhatsApp.
-              </p>
-              <button
-                onClick={() => setSearchTerm('')}
-                className="px-4 py-2 bg-[#0D3B8E] text-white text-xs font-bold rounded-xl"
-              >
-                Limpar Busca
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {filteredEscolas.map((escola) => {
-                const count = turmas.filter((t) => t.escola_id === escola.id).length;
-                return (
-                  <SchoolCard
-                    key={escola.id}
-                    escola={escola}
-                    turmasCount={count}
-                    onSelect={handleSelectEscola}
-                  />
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* 3-Step Guided Process */}
-        <section className="py-12 bg-white border-y-2 border-[#0D3B8E]/10">
-          <div className="max-w-6xl mx-auto px-4">
-            <div className="text-center max-w-2xl mx-auto mb-10">
-              <div className="inline-flex items-center gap-1.5 bg-[#FFC700]/25 text-[#0D3B8E] text-xs font-black px-3 py-0.5 rounded-full uppercase tracking-wider mb-2 border border-[#FFC700]">
-                <Sparkles className="w-3.5 h-3.5 text-[#D92323]" />
-                Passo a Passo Fácil
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#0D3B8E] tracking-tight">
-                Como Funciona o kitGlobo 2027
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Simplicidade e organização pensadas para pais e alunos de Rio Branco
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Step 1 */}
-              <div className="p-6 rounded-3xl bg-slate-50 border-2 border-[#0D3B8E]/15 hover:border-[#FFC700] transition-colors space-y-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#0D3B8E] text-[#FFC700] font-black text-sm flex items-center justify-center shadow-md border-2 border-[#FFC700]">
-                  01
+          {/* Schools Showcase Section */}
+          <section className="py-10 max-w-6xl mx-auto px-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+              <div>
+                <div className="flex items-center gap-2 text-sky-700 text-xs font-bold uppercase tracking-wider mb-1">
+                  <Store className="w-4 h-4 text-indigo-500" />
+                  <span>Vitrine de Colégios de Rio Branco</span>
                 </div>
-                <h3 className="text-base font-black text-[#0D3B8E]">
-                  Escolha o Colégio e Série
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Localize a escola do aluno e selecione a série ou turma correspondente. A lista exata recomendada pela coordenação pedagógica será carregada.
-                </p>
-              </div>
-
-              {/* Step 2 */}
-              <div className="p-6 rounded-3xl bg-slate-50 border-2 border-[#0D3B8E]/15 hover:border-[#FFC700] transition-colors space-y-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#0D3B8E] text-[#FFC700] font-black text-sm flex items-center justify-center shadow-md border-2 border-[#FFC700]">
-                  02
-                </div>
-                <h3 className="text-base font-black text-[#0D3B8E]">
-                  Kit Fechado + Extras Opcionais
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  O kit vem fechado com todos os itens obrigatórios. Adicione itens extras como mochila com rodinhas, estojo 100 pens ou calculadora com um só clique.
-                </p>
-              </div>
-
-              {/* Step 3 */}
-              <div className="p-6 rounded-3xl bg-slate-50 border-2 border-[#FFC700] hover:border-[#0D3B8E] transition-colors space-y-3 bg-amber-50/40">
-                <div className="w-11 h-11 rounded-2xl bg-[#FFC700] text-[#0D3B8E] font-black text-sm flex items-center justify-center shadow-md border-2 border-[#0D3B8E]">
-                  03
-                </div>
-                <h3 className="text-base font-black text-[#0D3B8E]">
-                  Agende a Retirada sem Fila
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Escolha o dia e horário para retirar o kit selado na Papelaria Globo no Centro. Simule seu troco para pagamento em dinheiro ou pague via PIX.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Store Pickup Banner */}
-        <section className="py-12 max-w-6xl mx-auto px-4">
-          <div className="bg-gradient-to-r from-[#09265E] via-[#0D3B8E] to-[#09265E] rounded-3xl overflow-hidden shadow-2xl border-4 border-[#FFC700] text-white">
-            <div className="grid grid-cols-1 md:grid-cols-12 items-center">
-              <div className="md:col-span-7 p-6 sm:p-10 space-y-4">
-                <div className="inline-flex items-center gap-2 bg-[#FFC700] text-[#0D3B8E] text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                  <Store className="w-3.5 h-3.5 text-[#D92323]" />
-                  <span>Balcão Oficial de Retirada em Rio Branco</span>
-                </div>
-
-                <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">
-                  Retire seu kit pronto no centro de Rio Branco
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  Selecione a Escola Particular
                 </h2>
-
-                <div className="space-y-2 text-xs sm:text-sm text-blue-100">
-                  <div className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-[#FFC700] shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Endereço:</strong> Av. Brasil, 452 - Centro, Rio Branco - AC (Próximo à Praça Plácido de Castro).
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Clock className="w-4 h-4 text-[#FFC700] shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Horário de Atendimento:</strong> Segunda a Sexta: 07:30 às 18:00 · Sábados: 08:00 às 13:00.
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Phone className="w-4 h-4 text-[#FFC700] shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Disk Entregas:</strong> (68) 3302-0245 / 3026-1082 · WhatsApp: (68) 99282-7744.
-                    </span>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex flex-wrap items-center gap-3">
-                  <a
-                    href="https://api.whatsapp.com/send?phone=556892827744"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#09265E] hover:bg-[#0D3B8E] text-white font-bold text-xs rounded-xl shadow-md border-2 border-[#FFC700] transition-transform active:scale-95"
-                  >
-                    <Phone className="w-4 h-4 text-[#FFC700]" />
-                    <span>Tirar Dúvidas no WhatsApp</span>
-                  </a>
-
-                  <button
-                    onClick={() => {
-                      if (escolas.length > 0) handleSelectEscola(escolas[0]);
-                    }}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] font-black text-xs rounded-xl shadow-md border-2 border-[#FFC700] transition-transform active:scale-95 cursor-pointer"
-                  >
-                    <Package className="w-4 h-4 text-[#D92323]" />
-                    <span>Ver Kits das Escolas</span>
-                  </button>
-                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Clique no colégio para escolher a série e visualizar o kit completo com valores e itens extras.
+                </p>
               </div>
 
-              <div className="md:col-span-5 h-64 md:h-full min-h-[260px] relative">
-                <img
-                  src={STORE_IMAGE}
-                  alt="Balcão de retirada Papelaria Globo Rio Branco"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#0D3B8E] via-transparent to-transparent md:block hidden" />
+              <div className="text-xs font-semibold text-slate-500">
+                Mostrando <strong>{filteredEscolas.length}</strong> de {escolas.length} colégios
               </div>
             </div>
-          </div>
-        </section>
+
+            {/* School Grid */}
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                  <SchoolCardSkeleton key={i} />
+                ))}
+              </div>
+            ) : filteredEscolas.length === 0 ? (
+              <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center max-w-md mx-auto space-y-3">
+                <HelpCircle className="w-10 h-10 text-amber-500 mx-auto" />
+                <h3 className="text-base font-bold text-slate-900">Nenhum colégio encontrado</h3>
+                <p className="text-xs text-slate-500">
+                  Não encontramos colégios com o termo "{searchTerm}". Você pode cadastrar uma nova escola no Painel Admin ou solicitar via WhatsApp.
+                </p>
+                <button
+                  onClick={() => setSearchTerm('')}
+                  className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer"
+                >
+                  Limpar Busca
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {filteredEscolas.map((escola) => {
+                  const count = turmas.filter((t) => t.escola_id === escola.id).length;
+                  return (
+                    <SchoolCard
+                      key={escola.id}
+                      escola={escola}
+                      turmasCount={count}
+                      onSelect={handleSelectEscola}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* 3-Step Guided Process */}
+          <section className="py-12 bg-white border-y border-sky-100">
+            <div className="max-w-6xl mx-auto px-4">
+              <div className="text-center max-w-2xl mx-auto mb-10">
+                <div className="inline-flex items-center gap-1.5 bg-sky-50 text-sky-800 text-xs font-bold px-3 py-0.5 rounded-full uppercase tracking-wider mb-2 border border-sky-200">
+                  <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+                  Passo a Passo Fácil
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  Como Funciona o KitEscolar 2027
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Simplicidade e organização pensadas para pais e alunos de Rio Branco
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Step 1 */}
+                <div className="p-6 rounded-3xl bg-sky-50/40 border border-sky-100 hover:border-sky-300 transition-colors space-y-3">
+                  <div className="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 font-black text-sm flex items-center justify-center shadow-2xs border border-sky-200">
+                    01
+                  </div>
+                  <h3 className="text-base font-extrabold text-slate-800">
+                    Escolha o Colégio e Série
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Localize a escola do aluno e selecione a série ou turma correspondente. A lista exata recomendada pela coordenação pedagógica será carregada.
+                  </p>
+                </div>
+
+                {/* Step 2 */}
+                <div className="p-6 rounded-3xl bg-indigo-50/40 border border-indigo-100 hover:border-indigo-300 transition-colors space-y-3">
+                  <div className="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm flex items-center justify-center shadow-2xs border border-indigo-200">
+                    02
+                  </div>
+                  <h3 className="text-base font-extrabold text-slate-800">
+                    Kit Fechado + Extras Opcionais
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    O kit vem fechado com todos os itens obrigatórios. Adicione itens extras como mochila com rodinhas, estojo ou calculadora com um só clique.
+                  </p>
+                </div>
+
+                {/* Step 3 */}
+                <div className="p-6 rounded-3xl bg-emerald-50/40 border border-emerald-100 hover:border-emerald-300 transition-colors space-y-3">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 font-black text-sm flex items-center justify-center shadow-2xs border border-emerald-200">
+                    03
+                  </div>
+                  <h3 className="text-base font-extrabold text-slate-800">
+                    Agende a Retirada sem Fila
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Escolha o dia e horário para retirar o kit selado no ponto de retirada cadastrado abaixo. Simule seu troco para dinheiro ou pague via PIX.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Interactive Google Maps Pickup Location Section */}
+          <section className="py-10 max-w-6xl mx-auto px-4">
+            <PickupLocationMap
+              settings={storeSettings}
+              onSettingsSaved={setStoreSettings}
+              onSelectFirstSchool={() => {
+                if (escolas.length > 0) handleSelectEscola(escolas[0]);
+              }}
+            />
+          </section>
         </main>
       )}
 
-      {/* Footer com Direitos Autorais da Papelaria Globo Ltda, CNPJ, Endereço e @kikomelodoAcre */}
-      <footer className="bg-[#0D3B8E] text-white border-t-4 border-[#FFC700] py-8 text-xs">
+      {/* Soft Light Footer */}
+      <footer className="bg-white text-slate-700 border-t border-slate-200 py-8 text-xs">
         <div className="max-w-6xl mx-auto px-4 space-y-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="text-center md:text-left space-y-1">
               <div className="flex items-center justify-center md:justify-start gap-2">
-                <span className="text-[#D92323] font-black text-xs tracking-wider">PAPELARIA</span>
-                <span className="font-black text-white text-base">GLOBO</span>
-                <span className="bg-[#FFC700] text-[#0D3B8E] text-[10px] font-black px-1.5 py-0.5 rounded">kitGlobo 2027</span>
+                <span className="font-black text-sky-700 text-base tracking-tight">KitEscolar</span>
+                <span className="bg-sky-100 text-sky-700 text-[10px] font-bold px-2 py-0.5 rounded-md border border-sky-200">
+                  2027
+                </span>
               </div>
-              <p className="text-blue-100 text-[11px]">
-                Todos os direitos reservados à <strong>Papelaria Globo Ltda</strong> · CNPJ: <strong>04.123.456/0001-89</strong>
+              <p className="text-slate-500 text-[11px]">
+                Plataforma de Kits e Listas de Materiais Escolares · <strong>Rio Branco - Acre</strong>
               </p>
-              <p className="text-blue-200 text-[11px]">
-                Endereço: Av. Brasil, 452 - Centro, Rio Branco - AC · CEP 69900-068 (Próximo à Praça Plácido de Castro)
+              <p className="text-slate-600 text-[11px]">
+                Local de Retirada: <strong>{storeSettings.reference || storeSettings.storeName}</strong> — {storeSettings.address}
+                {storeSettings.cityState ? ` · ${storeSettings.cityState}` : ''}
               </p>
             </div>
 
-            <div className="text-center md:text-right text-[11px] text-blue-200 space-y-0.5">
-              <p className="font-black text-[#FFC700]">Disk Entregas: (68) 3302-0245 · (68) 3026-1082</p>
-              <p className="text-white/80">WhatsApp Atendimento: (68) 99282-7744</p>
-              <p className="text-blue-300">Ano Letivo 2027 · Rio Branco - Acre</p>
+            <div className="text-center md:text-right text-[11px] text-slate-600 space-y-1">
+              <a
+                href={`https://api.whatsapp.com/send?phone=${storeSettings.whatsappNumber}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>WhatsApp Atendimento: {storeSettings.whatsappFormatted}</span>
+              </a>
+              <p className="text-slate-400">Ano Letivo 2027 · Rio Branco - AC</p>
             </div>
           </div>
 
-          {/* Linha Divisória e Assinatura do Webdesenvolvedor: @kikomelodoAcre */}
-          <div className="pt-3 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between text-[11px] text-blue-200 gap-2">
+          {/* Linha Divisória e Assinatura */}
+          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span>FCM Push Notifications:</span>
+              <span>Notificações Push:</span>
               <span
                 className={`font-mono font-bold px-2 py-0.5 rounded text-[10px] ${
                   permission === 'granted'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-amber-500/20 text-amber-300'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-amber-50 text-amber-700 border border-amber-200'
                 }`}
               >
-                {permission === 'granted' ? 'Ativo (FCM Pronto)' : 'Aguardando Permissão'}
+                {permission === 'granted' ? 'Ativo' : 'Aguardando Permissão'}
               </span>
               {permission !== 'granted' && (
                 <button
@@ -613,7 +595,7 @@ function MainApp() {
                       if (t) showToast('Notificações ativadas!', 'Token FCM gerado com sucesso.', 'success');
                     });
                   }}
-                  className="px-2 py-0.5 bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] rounded text-[10px] font-bold cursor-pointer"
+                  className="px-2 py-0.5 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded text-[10px] font-bold cursor-pointer"
                 >
                   Ativar Push
                 </button>
@@ -624,7 +606,7 @@ function MainApp() {
                     navigator.clipboard.writeText(fcmToken);
                     showToast('Token copiado!', fcmToken.slice(0, 20) + '...', 'info');
                   }}
-                  className="underline text-[10px] text-blue-300 hover:text-white"
+                  className="underline text-[10px] text-sky-600 hover:text-sky-800 cursor-pointer"
                   title={fcmToken}
                 >
                   (Copiar Token FCM)
@@ -632,10 +614,10 @@ function MainApp() {
               )}
             </div>
 
-            <div className="flex items-center gap-1 font-semibold text-white">
-              <Code2 className="w-3.5 h-3.5 text-[#FFC700]" />
+            <div className="flex items-center gap-1 font-semibold text-slate-600">
+              <Code2 className="w-3.5 h-3.5 text-sky-600" />
               <span>Webdesigner & Desenvolvedor:</span>
-              <span className="text-[#FFC700] font-black bg-white/10 px-2.5 py-0.5 rounded-md">
+              <span className="text-sky-700 font-bold bg-sky-50 px-2.5 py-0.5 rounded-md border border-sky-100">
                 @kikomelodoAcre
               </span>
             </div>
@@ -673,18 +655,18 @@ function MainApp() {
 
       {/* Modal de Acesso Administrativo via Google Firebase Auth */}
       {showAdminLoginModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl border-2 border-[#0D3B8E]/20 shadow-2xl overflow-hidden max-w-md w-full p-6 sm:p-7 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl border border-sky-100 shadow-2xl overflow-hidden max-w-md w-full p-6 sm:p-7 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 bg-[#0D3B8E] text-[#FFC700] rounded-xl flex items-center justify-center border-2 border-[#FFC700] shadow-sm">
+                <div className="w-10 h-10 bg-sky-600 text-white rounded-xl flex items-center justify-center shadow-sm">
                   <Lock className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="bg-[#FFC700] text-[#0D3B8E] text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="bg-sky-100 text-sky-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                     Firebase Auth · Gestão 2027
                   </span>
-                  <h3 className="text-base font-black text-[#0D3B8E]">Acesso ao Painel Administrativo</h3>
+                  <h3 className="text-base font-extrabold text-slate-900">Acesso ao Painel Administrativo</h3>
                 </div>
               </div>
               <button
@@ -697,18 +679,18 @@ function MainApp() {
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              O acesso aos dados de vendas, estoque, comissões e gestão de kits é restrito aos <strong>2 e-mails autorizados</strong> da Papelaria Globo.
+              O acesso aos dados de vendas, estoque, comissões e gestão de kits é restrito aos <strong>2 e-mails autorizados</strong> do KitEscolar.
             </p>
 
             {/* E-mails permitidos info */}
-            <div className="bg-blue-50/80 border border-blue-200/80 p-3 rounded-2xl text-[11px] text-[#0D3B8E] space-y-1">
+            <div className="bg-sky-50 border border-sky-200 p-3 rounded-2xl text-[11px] text-sky-900 space-y-1">
               <span className="font-bold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0D3B8E]" />
+                <ShieldCheck className="w-4 h-4 text-sky-600" />
                 E-mails cadastrados em ADMIN_EMAILS:
               </span>
               <div className="space-y-0.5 pt-1 text-[11px] text-slate-700 font-mono">
-                <p>1. <span className="font-bold text-[#0D3B8E]">acreanamarcia@gmail.com</span> (Márcia)</p>
-                <p>2. <span className="font-bold text-[#0D3B8E]">diretoria@papelariaglobo.com.br</span> (Roberto)</p>
+                <p>1. <span className="font-bold text-sky-700">acreanamarcia@gmail.com</span> (Márcia)</p>
+                <p>2. <span className="font-bold text-sky-700">diretoria@papelariaglobo.com.br</span> (Roberto)</p>
               </div>
             </div>
 
@@ -745,7 +727,7 @@ function MainApp() {
                   setAdminLoginLoading(false);
                 }
               }}
-              className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-2xl border-2 border-slate-300 shadow-md hover:shadow-lg transition-all active:scale-[0.99] cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-2xl border border-slate-300 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer disabled:opacity-50"
             >
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -753,7 +735,7 @@ function MainApp() {
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
               </svg>
-              <span className="text-xs font-black text-slate-800">
+              <span className="text-xs font-extrabold text-slate-800">
                 {adminLoginLoading ? 'Conectando ao Firebase...' : 'Entrar com Google (Gmail)'}
               </span>
             </button>
@@ -780,9 +762,9 @@ function MainApp() {
                     setShowAdminLoginModal(false);
                     setIsAdminOpen(true);
                   }}
-                  className="p-2.5 rounded-xl border border-slate-200 hover:border-[#0D3B8E] hover:bg-blue-50 text-left transition-colors cursor-pointer"
+                  className="p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-left transition-colors cursor-pointer"
                 >
-                  <span className="font-bold text-[#0D3B8E] block">1. Márcia (Gmail)</span>
+                  <span className="font-bold text-sky-700 block">1. Márcia (Gmail)</span>
                   <span className="text-[10px] text-slate-500 block truncate font-mono">acreanamarcia@...</span>
                 </button>
 
@@ -802,9 +784,9 @@ function MainApp() {
                     setShowAdminLoginModal(false);
                     setIsAdminOpen(true);
                   }}
-                  className="p-2.5 rounded-xl border border-slate-200 hover:border-[#0D3B8E] hover:bg-blue-50 text-left transition-colors cursor-pointer"
+                  className="p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-left transition-colors cursor-pointer"
                 >
-                  <span className="font-bold text-[#0D3B8E] block">2. Roberto Melo</span>
+                  <span className="font-bold text-sky-700 block">2. Roberto Melo</span>
                   <span className="text-[10px] text-slate-500 block truncate font-mono">diretoria@...</span>
                 </button>
               </div>

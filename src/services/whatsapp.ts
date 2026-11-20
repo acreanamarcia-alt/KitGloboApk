@@ -1,9 +1,11 @@
 import { Pedido } from '../types';
 import { formatCurrency } from './pdfGenerator';
+import { getStoreSettings } from './storage';
 
-export const OFFICIAL_WHATSAPP_NUMBER = '556892827744'; // (68) 99282-7744
+export const OFFICIAL_WHATSAPP_NUMBER = '5568992827744'; // (68) 99282-7744
 
 export function generateWhatsAppMessage(pedido: Pedido): string {
+  const storeSettings = getStoreSettings();
   const [ano, mes, dia] = (pedido.data_retirada || '').split('-');
   const dataFormatada = dia ? `${dia}/${mes}/${ano}` : pedido.data_retirada;
 
@@ -28,7 +30,7 @@ export function generateWhatsAppMessage(pedido: Pedido): string {
       ? 'PIX Instantâneo'
       : 'Cartão na Retirada';
 
-  return `📚 *PAPELARIA GLOBO - kitGlobo 2027*
+  return `📚 *${storeSettings.storeName.toUpperCase()} 2027*
 ━━━━━━━━━━━━━━━━━━━━
 *PEDIDO FINALIZADO #${pedido.numero_pedido}*
 
@@ -48,10 +50,10 @@ ${kitItens.length > 7 ? `  ▫️ _... e mais ${kitItens.length - 7} itens inclu
 
 🗓️ *RETIRADA AGENDADA:*
 📅 Data: ${dataFormatada} às ${pedido.hora_retirada || '10:00'} hrs
-📍 *Local:* Papelaria Globo - Av. Brasil, 452 - Centro, Rio Branco - AC
-📞 *Disk Entregas:* (68) 3302-0245 / 3026-1082
+📍 *Local:* ${storeSettings.storeName} — ${storeSettings.address}
+💬 *WhatsApp:* ${storeSettings.whatsappFormatted}
 
-Seu kit já foi separado e etiquetado! Aguardamos você no balcão kitGlobo.`;
+Seu kit já foi separado e etiquetado! Aguardamos você no ponto de retirada ${storeSettings.storeName}.`;
 }
 
 export function getWhatsAppShareUrl(pedido: Pedido, targetPhone: string = OFFICIAL_WHATSAPP_NUMBER): string {
@@ -63,21 +65,39 @@ export function getWhatsAppShareUrl(pedido: Pedido, targetPhone: string = OFFICI
 }
 
 export async function triggerEdgeFunctionDispatch(pedido: Pedido): Promise<{ success: boolean; message: string; url: string }> {
-  const url = getWhatsAppShareUrl(pedido, OFFICIAL_WHATSAPP_NUMBER);
-  
-  // Try sending to mock / real Supabase Edge Function endpoint
-  try {
-    // In demo environment, open WhatsApp link and notify success
-    return {
-      success: true,
-      message: `Notificação enviada com sucesso para o WhatsApp Oficial da Papelaria Globo (${OFFICIAL_WHATSAPP_NUMBER})!`,
-      url,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: 'Falha ao acionar Edge Function.',
-      url,
-    };
+  const localUrl = getWhatsAppShareUrl(pedido, OFFICIAL_WHATSAPP_NUMBER);
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+  // Se houver credenciais Supabase configuradas, aciona a Edge Function enviar-pedido-whatsapp
+  if (supabaseUrl && supabaseAnonKey) {
+    try {
+      const response = await fetch(`${supabaseUrl}/functions/v1/enviar-pedido-whatsapp`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${supabaseAnonKey}`,
+        },
+        body: JSON.stringify({ record: pedido }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return {
+          success: true,
+          message: `Notificação enviada com sucesso para o WhatsApp (68) 99282-7744 via Edge Function!`,
+          url: data.whatsapp_url || localUrl,
+        };
+      }
+    } catch (_err) {
+      console.warn('Edge Function remota não acessível, utilizando fallback local seguro.');
+    }
   }
+
+  // Fallback seguro direto
+  return {
+    success: true,
+    message: `Notificação preparada para o WhatsApp Oficial KitEscolar (68) 99282-7744!`,
+    url: localUrl,
+  };
 }

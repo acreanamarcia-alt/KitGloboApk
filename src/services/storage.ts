@@ -8,6 +8,7 @@ import {
   ComissaoVendedorResumo,
   RelatorioComissoesGeral,
   ItemVendaComissao,
+  StoreLocationSettings,
 } from '../types';
 import {
   INITIAL_ESCOLAS,
@@ -26,6 +27,21 @@ const STORAGE_KEYS = {
   VENDEDORES: 'kitglobo_vendedores_v1',
   PEDIDOS: 'kitglobo_pedidos_v1',
   ORDER_SEQ: 'kitglobo_order_seq_v1',
+  STORE_SETTINGS: 'kitescolar_store_settings_v1',
+};
+
+export const DEFAULT_STORE_SETTINGS: StoreLocationSettings = {
+  storeName: 'KitEscolar',
+  address: 'Rio Branco - AC (Defina seu ponto exato no mapa abaixo)',
+  reference: 'Ponto de Retirada Oficial KitEscolar',
+  cityState: 'Rio Branco - Acre',
+  hours: 'Segunda a Sexta: 08:00 às 18:00 · Sábados: 08:00 às 12:00',
+  whatsappNumber: '5568992827744',
+  whatsappFormatted: '(68) 99282-7744',
+  lat: -9.97499,
+  lng: -67.8243,
+  placeName: 'KitEscolar — Ponto de Retirada',
+  updatedAt: new Date().toISOString(),
 };
 
 // Listeners for reactive updates
@@ -89,10 +105,30 @@ export function initStore(): void {
   if (!localStorage.getItem(STORAGE_KEYS.ORDER_SEQ)) {
     localStorage.setItem(STORAGE_KEYS.ORDER_SEQ, '2027003');
   }
+  if (!localStorage.getItem(STORAGE_KEYS.STORE_SETTINGS)) {
+    localStorage.setItem(STORAGE_KEYS.STORE_SETTINGS, JSON.stringify(DEFAULT_STORE_SETTINGS));
+  }
 }
 
 // Ensure store is primed
 initStore();
+
+// Store Location Settings
+export function getStoreSettings(): StoreLocationSettings {
+  return {
+    ...DEFAULT_STORE_SETTINGS,
+    ...getItem<Partial<StoreLocationSettings>>(STORAGE_KEYS.STORE_SETTINGS, DEFAULT_STORE_SETTINGS),
+  };
+}
+
+export function saveStoreSettings(settings: StoreLocationSettings): void {
+  setItem(STORAGE_KEYS.STORE_SETTINGS, {
+    ...settings,
+    whatsappNumber: '5568992827744',
+    whatsappFormatted: '(68) 99282-7744',
+    updatedAt: new Date().toISOString(),
+  });
+}
 
 // Escolas
 export function getEscolas(): Escola[] {

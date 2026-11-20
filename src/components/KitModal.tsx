@@ -197,32 +197,32 @@ export const KitModal: React.FC<KitModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
       <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto">
         {/* Modal Header */}
-        <div className="bg-[#0D3B8E] text-white p-5 border-b-4 border-[#FFC700] relative">
+        <div className="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white p-5 border-b border-sky-200 relative">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer"
+            className="absolute top-4 right-4 p-2 text-white/85 hover:text-white bg-white/15 hover:bg-white/25 rounded-full transition-colors cursor-pointer"
             aria-label="Fechar modal"
           >
-            <X className="w-5 h-5 text-[#FFC700]" />
+            <X className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center gap-2 text-xs text-[#FFC700] font-black uppercase tracking-wider mb-1">
-            <Sparkles className="w-4 h-4 text-[#FFC700]" />
-            <span>kitGlobo Oficial 2027 · Rio Branco - AC</span>
+          <div className="flex items-center gap-2 text-xs text-sky-100 font-bold uppercase tracking-wider mb-1">
+            <Sparkles className="w-4 h-4 text-amber-200" />
+            <span>KitEscolar Oficial 2027 · Rio Branco - AC</span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-black text-white">{escola.nome}</h2>
-          <p className="text-xs text-blue-100 mt-0.5">{escola.endereco} · {escola.bairro}</p>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-white">{escola.nome}</h2>
+          <p className="text-xs text-sky-100 mt-0.5">{escola.endereco} · {escola.bairro}</p>
         </div>
 
         {/* Modal Body */}
         <div className="p-5 overflow-y-auto space-y-6 flex-1 text-slate-800">
           {/* Turma / Série Selector with Enhanced Search Bar */}
-          <div className="space-y-3 bg-slate-50/80 p-4 rounded-2xl border-2 border-[#0D3B8E]/15">
+          <div className="space-y-3 bg-sky-50/60 p-4 rounded-2xl border border-sky-100">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <label className="flex items-center gap-1.5 text-xs font-black text-[#0D3B8E] uppercase tracking-wide">
-                  <GraduationCap className="w-4 h-4 text-[#D92323]" />
+                <label className="flex items-center gap-1.5 text-xs font-extrabold text-sky-800 uppercase tracking-wide">
+                  <GraduationCap className="w-4 h-4 text-indigo-500" />
                   <span>1. Escolha a Série ou Turma do Aluno:</span>
                 </label>
                 <p className="text-[11px] text-slate-500">
@@ -230,26 +230,26 @@ export const KitModal: React.FC<KitModalProps> = ({
                 </p>
               </div>
 
-              <div className="text-[11px] font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200 self-start sm:self-auto">
-                Mostrando <strong className="text-[#0D3B8E]">{filteredTurmas.length}</strong> de {turmas.length}
+              <div className="text-[11px] font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-sky-100 self-start sm:self-auto">
+                Mostrando <strong className="text-sky-700">{filteredTurmas.length}</strong> de {turmas.length}
               </div>
             </div>
 
             {/* Campo de Busca Rápida por Série ou Nome */}
             <div className="relative">
-              <Search className="w-4 h-4 text-[#0D3B8E] absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-sky-600 absolute left-3.5 top-3" />
               <input
                 type="text"
                 placeholder="Buscar série ou turma (ex: Infantil, 1º Ano, 6º Ano, Médio, Matutino)..."
                 value={turmaSearch}
                 onChange={(e) => setTurmaSearch(e.target.value)}
-                className="w-full pl-10 pr-9 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0D3B8E] focus:ring-2 focus:ring-[#FFC700] shadow-xs"
+                className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-200 shadow-2xs"
               />
               {turmaSearch && (
                 <button
                   type="button"
                   onClick={() => setTurmaSearch('')}
-                  className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-[#D92323] font-bold p-0.5 rounded cursor-pointer"
+                  className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-rose-500 font-bold p-0.5 rounded cursor-pointer"
                   title="Limpar busca de turma"
                 >
                   ✕
@@ -273,8 +273,8 @@ export const KitModal: React.FC<KitModalProps> = ({
                   }}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     selectedSegmentoFilter === 'todos' && selectedTurnoFilter === 'todos' && !turmaSearch
-                      ? 'bg-[#0D3B8E] text-white shadow-xs'
-                      : 'bg-white hover:bg-slate-200 text-slate-600 border border-slate-200'
+                      ? 'bg-sky-600 text-white shadow-2xs'
+                      : 'bg-white hover:bg-sky-50 text-slate-600 border border-slate-200'
                   }`}
                 >
                   Todas ({turmas.length})
@@ -285,8 +285,8 @@ export const KitModal: React.FC<KitModalProps> = ({
                   onClick={() => setSelectedSegmentoFilter(selectedSegmentoFilter === 'infantil' ? 'todos' : 'infantil')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     selectedSegmentoFilter === 'infantil'
-                      ? 'bg-[#FFC700] text-[#0D3B8E] font-black shadow-xs border border-[#FFC700]'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
+                      ? 'bg-indigo-100 text-indigo-800 font-bold shadow-2xs border border-indigo-300'
+                      : 'bg-white hover:bg-sky-50 text-slate-600 border border-slate-200'
                   }`}
                 >
                   Infantil / Pré
@@ -297,8 +297,8 @@ export const KitModal: React.FC<KitModalProps> = ({
                   onClick={() => setSelectedSegmentoFilter(selectedSegmentoFilter === 'fund1' ? 'todos' : 'fund1')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     selectedSegmentoFilter === 'fund1'
-                      ? 'bg-[#FFC700] text-[#0D3B8E] font-black shadow-xs border border-[#FFC700]'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
+                      ? 'bg-indigo-100 text-indigo-800 font-bold shadow-2xs border border-indigo-300'
+                      : 'bg-white hover:bg-sky-50 text-slate-600 border border-slate-200'
                   }`}
                 >
                   Fund. I (1º ao 5º)
@@ -309,8 +309,8 @@ export const KitModal: React.FC<KitModalProps> = ({
                   onClick={() => setSelectedSegmentoFilter(selectedSegmentoFilter === 'fund2' ? 'todos' : 'fund2')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     selectedSegmentoFilter === 'fund2'
-                      ? 'bg-[#FFC700] text-[#0D3B8E] font-black shadow-xs border border-[#FFC700]'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
+                      ? 'bg-indigo-100 text-indigo-800 font-bold shadow-2xs border border-indigo-300'
+                      : 'bg-white hover:bg-sky-50 text-slate-600 border border-slate-200'
                   }`}
                 >
                   Fund. II (6º ao 9º)
@@ -321,8 +321,8 @@ export const KitModal: React.FC<KitModalProps> = ({
                   onClick={() => setSelectedSegmentoFilter(selectedSegmentoFilter === 'medio' ? 'todos' : 'medio')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     selectedSegmentoFilter === 'medio'
-                      ? 'bg-[#FFC700] text-[#0D3B8E] font-black shadow-xs border border-[#FFC700]'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
+                      ? 'bg-indigo-100 text-indigo-800 font-bold shadow-2xs border border-indigo-300'
+                      : 'bg-white hover:bg-sky-50 text-slate-600 border border-slate-200'
                   }`}
                 >
                   Ensino Médio
@@ -332,7 +332,7 @@ export const KitModal: React.FC<KitModalProps> = ({
 
             {/* Grid de Turmas ou Mensagem de Nenhum Resultado */}
             {filteredTurmas.length === 0 ? (
-              <div className="p-6 rounded-2xl border-2 border-dashed border-[#0D3B8E]/20 bg-white text-center space-y-2">
+              <div className="p-6 rounded-2xl border border-dashed border-sky-200 bg-white text-center space-y-2">
                 <Search className="w-8 h-8 text-slate-400 mx-auto" />
                 <p className="text-xs text-slate-700 font-bold">
                   Nenhuma turma encontrada para "{turmaSearch}".
@@ -347,7 +347,7 @@ export const KitModal: React.FC<KitModalProps> = ({
                     setSelectedSegmentoFilter('todos');
                     setSelectedTurnoFilter('todos');
                   }}
-                  className="px-4 py-2 text-xs font-black bg-[#FFC700] hover:bg-[#E5B300] text-[#0D3B8E] rounded-xl transition-colors cursor-pointer shadow-xs"
+                  className="px-4 py-2 text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white rounded-xl transition-colors cursor-pointer shadow-2xs"
                 >
                   Limpar busca e exibir todas ({turmas.length})
                 </button>
@@ -366,16 +366,16 @@ export const KitModal: React.FC<KitModalProps> = ({
                         setSelectedTurmaId(t.id);
                         setSelectedExtras({});
                       }}
-                      className={`p-3 rounded-2xl text-left border-2 text-xs transition-all cursor-pointer flex flex-col justify-between ${
+                      className={`p-3 rounded-2xl text-left border text-xs transition-all cursor-pointer flex flex-col justify-between ${
                         isSelected
-                          ? 'bg-blue-50/95 border-[#0D3B8E] text-[#0D3B8E] ring-2 ring-[#FFC700] shadow-md'
-                          : 'bg-white border-slate-200 hover:border-[#0D3B8E]/40 hover:bg-slate-50 text-slate-700 shadow-xs'
+                          ? 'bg-sky-50 border-sky-400 text-sky-900 ring-2 ring-sky-200 shadow-sm'
+                          : 'bg-white border-slate-200 hover:border-sky-300 hover:bg-sky-50/40 text-slate-700 shadow-2xs'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-1.5">
-                        <span className="font-bold text-slate-900 leading-snug">{t.serie}</span>
+                        <span className="font-bold text-slate-800 leading-snug">{t.serie}</span>
                         {isSelected && (
-                          <div className="w-4 h-4 rounded-full bg-[#0D3B8E] text-[#FFC700] flex items-center justify-center shrink-0">
+                          <div className="w-4 h-4 rounded-full bg-sky-600 text-white flex items-center justify-center shrink-0">
                             <Check className="w-2.5 h-2.5 stroke-[3]" />
                           </div>
                         )}
@@ -384,16 +384,16 @@ export const KitModal: React.FC<KitModalProps> = ({
                       <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                         <span className={`px-2 py-0.5 rounded font-semibold text-[10px] ${
                           t.turno === 'Matutino'
-                            ? 'bg-blue-100/70 text-blue-800'
+                            ? 'bg-sky-100/80 text-sky-800'
                             : t.turno === 'Vespertino'
-                            ? 'bg-amber-100/70 text-amber-800'
-                            : 'bg-purple-100/70 text-purple-800'
+                            ? 'bg-amber-100/80 text-amber-800'
+                            : 'bg-indigo-100/80 text-indigo-800'
                         }`}>
                           {t.turno}
                         </span>
 
                         {kitObj ? (
-                          <span className="font-mono font-bold text-[#D92323]">
+                          <span className="font-mono font-bold text-sky-700">
                             {formatCurrency(kitObj.preco)}
                           </span>
                         ) : (
@@ -408,10 +408,10 @@ export const KitModal: React.FC<KitModalProps> = ({
           </div>
 
           {/* Student Identification Input */}
-          <div className="space-y-1.5 bg-slate-50 p-3.5 rounded-2xl border-2 border-[#0D3B8E]/15">
-            <label className="flex items-center gap-1.5 text-xs font-bold text-[#0D3B8E]">
-              <User className="w-4 h-4 text-[#0D3B8E]" />
-              Nome Completo do Aluno (para etiquetagem do Kit na Papelaria Globo):
+          <div className="space-y-1.5 bg-slate-50/80 p-3.5 rounded-2xl border border-sky-100">
+            <label className="flex items-center gap-1.5 text-xs font-bold text-sky-800">
+              <User className="w-4 h-4 text-sky-600" />
+              Nome Completo do Aluno (para etiquetagem do KitEscolar):
             </label>
             <input
               type="text"
@@ -421,14 +421,14 @@ export const KitModal: React.FC<KitModalProps> = ({
                 setAlunoNome(e.target.value);
                 if (alunoError) setAlunoError(false);
               }}
-              className={`w-full px-3.5 py-2.5 text-xs bg-white border-2 rounded-xl font-semibold focus:outline-none focus:ring-2 ${
+              className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl font-semibold focus:outline-none focus:ring-2 ${
                 alunoError
-                  ? 'border-[#D92323] focus:ring-[#D92323] text-[#D92323]'
-                  : 'border-slate-300 focus:border-[#0D3B8E] focus:ring-[#FFC700] text-slate-900'
+                  ? 'border-rose-400 focus:ring-rose-200 text-rose-700'
+                  : 'border-slate-200 focus:border-sky-400 focus:ring-sky-200 text-slate-800'
               }`}
             />
             {alunoError && (
-              <p className="flex items-center gap-1 text-[11px] font-bold text-[#D92323] mt-1">
+              <p className="flex items-center gap-1 text-[11px] font-bold text-rose-600 mt-1">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 Por favor, informe o nome do aluno antes de adicionar o kit.
               </p>
@@ -437,33 +437,43 @@ export const KitModal: React.FC<KitModalProps> = ({
 
           {/* Kit Details or Empty State */}
           {!activeKit ? (
-            <EmptyState
-              type="no-kits"
-              title="Kit em fase de homologação"
-              description="A lista oficial de materiais desta turma está sendo revisada pelos nossos consultores educacionais da Papelaria Globo. Entre em contato pelo WhatsApp (68) 99282-7744 para priorizar sua lista."
-              actionText="Chamar no WhatsApp"
-              onAction={() => window.open('https://api.whatsapp.com/send?phone=556892827744', '_blank')}
-            />
+            <div className="space-y-3">
+              <EmptyState
+                type="no-kits"
+                title="Kit em fase de homologação"
+                description="A lista oficial de materiais desta turma está sendo revisada pela equipe KitEscolar. Entre em contato pelo WhatsApp (68) 99282-7744 para priorizar sua lista."
+              />
+              <div className="flex justify-center">
+                <a
+                  href="https://api.whatsapp.com/send?phone=5568992827744"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors"
+                >
+                  Chamar no WhatsApp (68) 99282-7744
+                </a>
+              </div>
+            </div>
           ) : (
             <div className="space-y-6">
-              {/* Closed Kit Banner with #0D3B8E and #FFC700 border */}
-              <div className="bg-gradient-to-r from-[#09265E] via-[#0D3B8E] to-[#09265E] text-white p-4.5 rounded-2xl shadow-md border-2 border-[#FFC700] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {/* Soft Closed Kit Banner */}
+              <div className="bg-gradient-to-r from-sky-50 via-blue-50 to-indigo-50 text-slate-800 p-4.5 rounded-2xl shadow-xs border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 bg-[#FFC700] text-[#0D3B8E] px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider mb-1.5 shadow-xs">
-                    <PackageCheck className="w-3.5 h-3.5" />
+                  <div className="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                    <PackageCheck className="w-3.5 h-3.5 text-sky-600" />
                     Produto Fechado · Lista Completa 2027
                   </div>
-                  <h4 className="text-base font-black text-white">
-                    kitGlobo {activeTurma?.serie}
+                  <h4 className="text-base font-extrabold text-slate-900">
+                    KitEscolar {activeTurma?.serie}
                   </h4>
-                  <p className="text-xs text-blue-100">
+                  <p className="text-xs text-slate-600">
                     Contém todos os {activeKit.itens_json.length} itens obrigatórios solicitados pelo colégio.
                   </p>
                 </div>
 
                 <div className="text-left sm:text-right shrink-0">
-                  <span className="text-[11px] text-blue-200 block">Preço do Kit Fechado</span>
-                  <span className="text-2xl font-black text-[#FFC700] font-mono tabular-nums">
+                  <span className="text-[11px] text-slate-500 block">Preço do Kit Fechado</span>
+                  <span className="text-2xl font-black text-sky-700 font-mono tabular-nums">
                     {formatCurrency(activeKit.preco)}
                   </span>
                 </div>
@@ -472,26 +482,26 @@ export const KitModal: React.FC<KitModalProps> = ({
               {/* Mandatory Items List */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h5 className="text-xs font-bold text-[#0D3B8E] uppercase tracking-wide">
+                  <h5 className="text-xs font-bold text-sky-800 uppercase tracking-wide">
                     Itens Obrigatórios Inclusos no Pacote Selado:
                   </h5>
-                  <span className="text-xs font-bold text-[#0D3B8E] bg-[#FFC700]/25 px-2.5 py-0.5 rounded-full border border-[#FFC700]">
+                  <span className="text-xs font-bold text-sky-800 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                     {activeKit.itens_json.length} itens inclusos
                   </span>
                 </div>
 
-                <div className="border-2 border-[#0D3B8E]/15 rounded-2xl divide-y divide-slate-100 max-h-56 overflow-y-auto text-xs bg-white">
+                <div className="border border-sky-100 rounded-2xl divide-y divide-slate-100 max-h-56 overflow-y-auto text-xs bg-white">
                   {activeKit.itens_json.map((item, idx) => (
                     <div
                       key={item.id || idx}
-                      className="p-2.5 flex items-center justify-between gap-3 hover:bg-blue-50/50 transition-colors"
+                      className="p-2.5 flex items-center justify-between gap-3 hover:bg-sky-50/40 transition-colors"
                     >
                       <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 rounded-full bg-[#FFC700] text-[#0D3B8E] flex items-center justify-center shrink-0 font-black">
+                        <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-bold">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </div>
                         <div>
-                          <span className="font-semibold text-slate-900">{item.nome}</span>
+                          <span className="font-semibold text-slate-800">{item.nome}</span>
                           {item.marca_sugerida && (
                             <span className="text-slate-500 text-[11px] ml-1.5">
                               · Marca: <strong className="text-slate-700">{item.marca_sugerida}</strong>
@@ -499,7 +509,7 @@ export const KitModal: React.FC<KitModalProps> = ({
                           )}
                         </div>
                       </div>
-                      <span className="font-mono text-[#0D3B8E] shrink-0 font-bold bg-[#0D3B8E]/10 px-2 py-0.5 rounded text-[11px]">
+                      <span className="font-mono text-sky-700 shrink-0 font-bold bg-sky-50 px-2 py-0.5 rounded text-[11px]">
                         {item.quantidade} {item.unidade}
                       </span>
                     </div>
@@ -512,7 +522,7 @@ export const KitModal: React.FC<KitModalProps> = ({
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h5 className="text-xs font-bold text-[#0D3B8E] uppercase tracking-wide">
+                      <h5 className="text-xs font-bold text-sky-800 uppercase tracking-wide">
                         Itens Adicionais e Acessórios Opcionais:
                       </h5>
                       <p className="text-[11px] text-slate-500">
@@ -529,10 +539,10 @@ export const KitModal: React.FC<KitModalProps> = ({
                       return (
                         <div
                           key={extra.id}
-                          className={`p-3 rounded-2xl border-2 text-xs transition-all flex flex-col justify-between ${
+                          className={`p-3 rounded-2xl border text-xs transition-all flex flex-col justify-between ${
                             isSelected
-                              ? 'bg-amber-50/80 border-[#FFC700] ring-1 ring-[#FFC700]'
-                              : 'bg-white border-slate-200 hover:border-[#FFC700]/70'
+                              ? 'bg-emerald-50/70 border-emerald-300 ring-1 ring-emerald-200'
+                              : 'bg-white border-slate-200 hover:border-sky-300'
                           }`}
                         >
                           <div>
@@ -546,10 +556,10 @@ export const KitModal: React.FC<KitModalProps> = ({
                               </div>
                             )}
                             <div className="flex items-start justify-between gap-2">
-                              <span className="font-bold text-slate-900 leading-snug">
+                              <span className="font-bold text-slate-800 leading-snug">
                                 {extra.nome}
                               </span>
-                              <span className="font-black text-[#D92323] whitespace-nowrap font-mono tabular-nums">
+                              <span className="font-extrabold text-sky-700 whitespace-nowrap font-mono tabular-nums">
                                 {formatCurrency(extra.preco)}
                               </span>
                             </div>
@@ -562,17 +572,17 @@ export const KitModal: React.FC<KitModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleToggleExtra(extra.id)}
-                              className={`px-3 py-1 rounded-lg text-[11px] font-black transition-colors cursor-pointer ${
+                              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                                 isSelected
-                                  ? 'bg-[#FFC700] text-[#0D3B8E] shadow-xs'
-                                  : 'bg-slate-100 hover:bg-[#FFC700]/30 text-slate-700'
+                                  ? 'bg-emerald-600 text-white shadow-2xs'
+                                  : 'bg-sky-50 hover:bg-sky-100 text-sky-700'
                               }`}
                             >
                               {isSelected ? '✓ Adicionado' : '+ Adicionar'}
                             </button>
 
                             {isSelected && (
-                              <div className="flex items-center gap-1.5 bg-white border border-[#FFC700] rounded-lg px-1.5 py-0.5">
+                              <div className="flex items-center gap-1.5 bg-white border border-emerald-200 rounded-lg px-1.5 py-0.5">
                                 <button
                                   type="button"
                                   onClick={() => handleExtraQuantity(extra.id, -1)}
@@ -580,7 +590,7 @@ export const KitModal: React.FC<KitModalProps> = ({
                                 >
                                   <Minus className="w-3 h-3" />
                                 </button>
-                                <span className="font-black font-mono text-xs px-1 text-[#0D3B8E]">{qty}</span>
+                                <span className="font-bold font-mono text-xs px-1 text-emerald-700">{qty}</span>
                                 <button
                                   type="button"
                                   onClick={() => handleExtraQuantity(extra.id, 1)}
@@ -603,10 +613,10 @@ export const KitModal: React.FC<KitModalProps> = ({
 
         {/* Modal Sticky Footer / CTA */}
         {activeKit && (
-          <div className="p-4 bg-slate-50 border-t-2 border-[#0D3B8E]/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="p-4 bg-slate-50 border-t border-sky-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-baseline gap-2">
               <span className="text-xs font-semibold text-slate-600">Total com Extras:</span>
-              <span className="text-2xl font-black text-[#D92323] font-mono tabular-nums">
+              <span className="text-2xl font-black text-sky-700 font-mono tabular-nums">
                 {formatCurrency(grandTotal)}
               </span>
             </div>
@@ -615,7 +625,7 @@ export const KitModal: React.FC<KitModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-1/2 sm:w-auto px-4 py-2.5 text-xs font-bold text-slate-700 hover:text-slate-900 bg-white border border-slate-300 rounded-xl cursor-pointer"
+                className="w-1/2 sm:w-auto px-4 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl cursor-pointer"
               >
                 Voltar
               </button>
@@ -623,9 +633,9 @@ export const KitModal: React.FC<KitModalProps> = ({
               <button
                 type="button"
                 onClick={handleAddOrder}
-                className="w-1/2 sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-black text-[#0D3B8E] bg-[#FFC700] hover:bg-[#E5B300] border border-[#FFC700] rounded-xl shadow-md transition-transform active:scale-95 cursor-pointer"
+                className="w-1/2 sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md transition-transform active:scale-95 cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4 text-[#0D3B8E]" />
+                <ShoppingBag className="w-4 h-4" />
                 <span>Adicionar ao Carrinho</span>
               </button>
             </div>

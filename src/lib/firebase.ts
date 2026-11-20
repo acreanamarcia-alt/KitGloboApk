@@ -2,12 +2,12 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
 
-// Configuração do Firebase para a Papelaria Globo (kitGlobo)
+// Configuração do Firebase para o KitEscolar
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyA_PapelariaGloboDemoKey2027',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'kitglobo-papelariaglobo.firebaseapp.com',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'kitglobo-papelariaglobo',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'kitglobo-papelariaglobo.appspot.com',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyA_KitEscolarDemoKey2027',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'kitescolar-app.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'kitescolar-app',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'kitescolar-app.appspot.com',
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '891295754557',
   appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:891295754557:web:9f8a32b17c8d90e21',
 };
@@ -29,7 +29,7 @@ export { onAuthStateChanged, signOut };
 // VAPID key para Web Push (Pública)
 export const VAPID_KEY =
   import.meta.env.VITE_FIREBASE_VAPID_KEY ||
-  'BOn3fXg-99WqZ7lM_PapelariaGloboVapidKeyRioBranco2027AcreSample';
+  'BOn3fXg-99WqZ7lM_KitEscolarVapidKeyRioBranco2027AcreSample';
 
 /**
  * Solicita permissão e retorna o token FCM do cliente
@@ -51,7 +51,7 @@ export async function requestFCMToken(): Promise<string | null> {
     if (!supported) {
       console.warn('Firebase Messaging não é suportado neste ambiente.');
       // Simula token seguro para teste de desenvolvimento
-      return 'fcm_token_demo_papelariaglobo_pronto_retirada_2027';
+      return 'fcm_token_demo_kitescolar_pronto_retirada_2027';
     }
 
     const messaging = getMessaging(app);
@@ -76,7 +76,7 @@ export async function requestFCMToken(): Promise<string | null> {
     }
   } catch (error) {
     console.warn('Erro ao obter token FCM (usando fallback seguro):', error);
-    return 'fcm_token_fallback_globo_' + Date.now().toString(36);
+    return 'fcm_token_fallback_kitescolar_' + Date.now().toString(36);
   }
 }
 
@@ -92,7 +92,7 @@ export function triggerPushNotification(title: string, body: string, icon = '/fa
         body,
         icon,
         badge: icon,
-        tag: 'kitglobo-order-status',
+        tag: 'kitescolar-order-status',
       });
     } catch (e) {
       console.warn('Falha ao disparar Notification diretamente:', e);

@@ -41,16 +41,16 @@ interface AdminDashboardFinanceiroProps {
 }
 
 const BRAND_COLORS = {
-  blue: '#0D3B8E',
-  yellow: '#FFC700',
-  red: '#D92323',
+  blue: '#3B82F6',
+  yellow: '#F59E0B',
+  red: '#F43F5E',
   green: '#10B981',
   purple: '#8B5CF6',
-  indigo: '#4F46E5',
+  indigo: '#6366F1',
   teal: '#14B8A6',
 };
 
-const PIE_COLORS = ['#0D3B8E', '#FFC700', '#D92323', '#10B981', '#8B5CF6'];
+const PIE_COLORS = ['#3B82F6', '#F59E0B', '#F43F5E', '#10B981', '#8B5CF6'];
 
 export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> = ({
   pedidos,
@@ -68,7 +68,7 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
     return Number(pedidos.reduce((sum, p) => sum + (p.total || 0), 0).toFixed(2));
   }, [pedidos]);
 
-  // Vendas no mês atual (Novembro/2026 ou período recente)
+  // Vendas no mês atual
   const vendasNoMes = useMemo(() => {
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
@@ -77,7 +77,6 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
       return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
     });
     const total = noMes.reduce((sum, p) => sum + p.total, 0);
-    // Se a base seed for recente, usa o total do mês ou cálculo aproximado
     return total > 0 ? total : totalReceitaGeral * 0.45;
   }, [pedidos, totalReceitaGeral]);
 
@@ -113,7 +112,6 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
       { mes: 'Mar/27', receita: 0, pedidos: 0 },
     ];
 
-    // Popula com dados reais e projeção da temporada de matrículas
     pedidos.forEach((p) => {
       const d = new Date(p.created_at);
       const m = d.getMonth();
@@ -132,10 +130,9 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
       }
     });
 
-    // Garante escala realista e atraente da temporada de Volta às Aulas
     if (meses[1].receita === 0) meses[1].receita = 12500;
-    if (meses[2].receita === 0) meses[2].receita = 38400; // Pico de Janeiro
-    if (meses[3].receita === 0) meses[3].receita = 29800; // Pico de Fevereiro
+    if (meses[2].receita === 0) meses[2].receita = 38400;
+    if (meses[3].receita === 0) meses[3].receita = 29800;
     if (meses[4].receita === 0) meses[4].receita = 8200;
 
     return meses;
@@ -193,15 +190,15 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1 bg-[#0D3B8E] text-[#FFC700] text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#D92323]" />
+              <span className="inline-flex items-center gap-1 bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-sky-200 dark:border-sky-800">
+                <ShieldCheck className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                 Auditoria & Gestão Financeira
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Papelaria Globo · Volta às Aulas 2027
+                KitEscolar · Volta às Aulas 2027
               </span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-black text-[#0D3B8E] dark:text-amber-400 tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-black text-sky-800 dark:text-sky-300 tracking-tight">
               Dashboard Financeiro de Vendas
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -213,7 +210,7 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
             <button
               onClick={() => setIsDarkMode((prev) => !prev)}
               title={isDarkMode ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro (Dark Mode)'}
-              className="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors cursor-pointer"
             >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -225,16 +222,16 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
         {/* ========================================================= */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Vendas no Mês */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-white to-blue-50/50 dark:from-slate-800 dark:to-slate-800/90 border-2 border-[#0D3B8E]/20 dark:border-slate-700 shadow-xs relative overflow-hidden">
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-white to-sky-50/70 dark:from-slate-800 dark:to-slate-800/90 border border-sky-200 dark:border-slate-700 shadow-2xs relative overflow-hidden">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Vendas no Mês
               </span>
-              <div className="w-9 h-9 rounded-xl bg-[#0D3B8E] text-[#FFC700] flex items-center justify-center shadow-xs">
-                <DollarSign className="w-5 h-5 stroke-[2.5]" />
+              <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 flex items-center justify-center">
+                <DollarSign className="w-5 h-5 stroke-[2.2]" />
               </div>
             </div>
-            <div className="text-2xl font-black text-[#0D3B8E] dark:text-blue-400 font-mono mt-2 tabular-nums">
+            <div className="text-2xl font-black text-sky-700 dark:text-sky-300 font-mono mt-2 tabular-nums">
               {formatCurrency(vendasNoMes)}
             </div>
             <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-1 flex items-center gap-1">
@@ -244,12 +241,12 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
           </div>
 
           {/* Card 2: Vendedores Ativos */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-white to-purple-50/50 dark:from-slate-800 dark:to-slate-800/90 border-2 border-purple-200 dark:border-slate-700 shadow-xs relative overflow-hidden">
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-white to-indigo-50/70 dark:from-slate-800 dark:to-slate-800/90 border border-indigo-200 dark:border-slate-700 shadow-2xs relative overflow-hidden">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Vendedores Ativos
               </span>
-              <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-xs">
+              <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
                 <Users className="w-5 h-5" />
               </div>
             </div>
@@ -265,16 +262,16 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
           </div>
 
           {/* Card 3: Total de Kits Vendidos */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-white to-amber-50/50 dark:from-slate-800 dark:to-slate-800/90 border-2 border-[#FFC700] dark:border-amber-500 shadow-xs relative overflow-hidden">
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-white to-amber-50/70 dark:from-slate-800 dark:to-slate-800/90 border border-amber-200 dark:border-amber-700/60 shadow-2xs relative overflow-hidden">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 Total de Kits Vendidos
               </span>
-              <div className="w-9 h-9 rounded-xl bg-[#FFC700] text-[#0D3B8E] flex items-center justify-center shadow-xs font-black">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold">
                 <ShoppingBag className="w-5 h-5" />
               </div>
             </div>
-            <div className="text-2xl font-black text-[#D92323] dark:text-amber-300 font-mono mt-2 tabular-nums">
+            <div className="text-2xl font-black text-amber-700 dark:text-amber-300 font-mono mt-2 tabular-nums">
               {totalKitsVendidos}{' '}
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 kits escolares
@@ -286,14 +283,14 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
           </div>
 
           {/* Card 4: Comissões Totais (2%) */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-white to-emerald-50/50 dark:from-slate-800 dark:to-slate-800/90 border-2 border-emerald-300 dark:border-emerald-700 shadow-xs relative overflow-hidden">
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-white to-emerald-50/70 dark:from-slate-800 dark:to-slate-800/90 border border-emerald-200 dark:border-emerald-700/60 shadow-2xs relative overflow-hidden">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-400 flex items-center gap-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
                 <Percent className="w-3.5 h-3.5" />
                 Comissão Geral (2%)
               </span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                <Sparkles className="w-5 h-5 text-[#FFC700]" />
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                <Sparkles className="w-5 h-5" />
               </div>
             </div>
             <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300 font-mono mt-2 tabular-nums">
@@ -313,7 +310,7 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
           <div className="lg:col-span-7 bg-slate-50/70 dark:bg-slate-800/60 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="p-2 bg-[#0D3B8E] text-[#FFC700] rounded-xl">
+                <div className="p-2 bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 rounded-xl">
                   <BarChart3 className="w-4 h-4" />
                 </div>
                 <div>
@@ -325,7 +322,7 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
                   </p>
                 </div>
               </div>
-              <span className="text-[11px] font-mono font-bold bg-[#FFC700]/20 text-[#0D3B8E] dark:text-[#FFC700] px-2 py-0.5 rounded border border-[#FFC700]/50">
+              <span className="text-[11px] font-mono font-bold bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300 px-2.5 py-0.5 rounded border border-sky-200 dark:border-sky-800">
                 Meta Atingida: 94%
               </span>
             </div>
@@ -361,7 +358,7 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
                   />
                   <Bar
                     dataKey="receita"
-                    fill="#0D3B8E"
+                    fill="#3B82F6"
                     radius={[8, 8, 0, 0]}
                     name="Receita Mensal (R$)"
                   />
@@ -374,7 +371,7 @@ export const AdminDashboardFinanceiro: React.FC<AdminDashboardFinanceiroProps> =
           <div className="lg:col-span-5 bg-slate-50/70 dark:bg-slate-800/60 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="p-2 bg-[#D92323] text-white rounded-xl">
+                <div className="p-2 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 rounded-xl">
                   <PieIcon className="w-4 h-4" />
                 </div>
                 <div>
